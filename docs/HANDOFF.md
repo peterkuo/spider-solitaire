@@ -1,0 +1,76 @@
+# 專案交接｜連環新接龍 (`spider-solitaire`)
+
+## 目標與使用情境
+- 撲克牌類家族第 11 款作品「連環新接龍 (`spider-solitaire`)」：完整雙副 104 張牌 10 列規則核心（左 4×6＋右 6×5＝54、5×10＝50 發牌堆）、同花連續降序整疊拖曳與單擊智慧移動、自動收套 K→A（8 套通關）、標準空欄禁發（含 `<10` 張例外）＋寬鬆發牌開關、無限 `↶ 悔棋 │ ↷ 前進`、公平 Lv.1–Lv.6 提示與代打（「◎ 評估」）、1/2/4 花色變體與標準／純步數計分全鏈路同步、每日挑戰與編號局 QR 競速、10 題經典殘局、`SPIDER-RECORD v1` 匯出入。
+- 桌機 `1280×800` 單頁雙欄、手機 `390×844` 滿版 10 列（每列 `36px`，`0px` 水平溢出）搭底部 3 輕分頁。
+
+## 使用者已確認的偏好、專案例外及原因
+- **單人紙牌專案例外（沿用 `solitaire` / `freecell` 核准範式）**：免除多人 AI 補位、同機防偷窺遮罩、線上 WebRTC P2P 與 Mental Poker SRA 加密；改以固定種子編號局＋每日挑戰連結與 QR 分享競速落實社交互動。
+- 使用者授權本次全自動完成實作、6 道驗收、本機 Git 提交，並嘗試一次 `gh repo create peterkuo/spider-solitaire` 推送與開啟 GitHub Pages（若遇 HTTP 403 secondary rate limit 則不重試、留下一鍵補發布指令）。
+- 筆名 `by TaiOne`（R042 純文字不可點擊），問號底部外連 `https://peterkuo.github.io/webApps/`，MIT 授權（2026 TaiOne）。
+
+## 檔案分工、資料保存、版本與快取機制
+- 核心與介面：`spider-core.js`（104 張雙副牌引擎、10 題庫、`SPIDER-RECORD v1`）、`spider-ai.js`（公平視野隔離 Lv.1–Lv.6 與 `◎ 評估`）、`poker-cards.js`（共用純 SVG 牌面＋選用 `spiderStrip` / `locked`）、`qr.js`（共用純 JS QR 編碼）、`app.js`（UI／Pointer 拖曳／自適應列間距）、`locales.js`（18 語系）、`style.css`（四款護眼桌布＋響應式 10 列）、`index.html`。
+- 工具與快取：`sw.js`、`site.js`（GoatCounter 僅正式站 `/spider-solitaire/` 匿名單次計數）、`download.js`（`Ctrl+S`/`⌘S`）、`versions.js`、`offline.html`（`node tools/offline.mjs`）、`version.js`（`v001`）。
+- 本機儲存鍵（`schemaVersion: 1`、`try/catch` 安全包裝）：`spider-solitaire:v1:prefs`、`spider-solitaire:v1:stats`（依 `s1` / `s2` / `s4` 分離）、`spider-solitaire:v1:game`。
+
+## 單檔離線版產生與驗收、授權和素材來源
+- `node tools/prepare-preview.mjs` 自動重建 `offline.html`；已通過 `tools/verify.mjs` 16/16 與 Headless Edge `file://` 開啟實測（54 張 SVG 牌面完整渲染、保留 R042 `moreAppsLink` 單一白名單外連）。
+- 100% 原創／沿用家族共用 MIT 模組，PNG 圖示（180/192/512）由 `tools/gen-icons.mjs` 程式繪製，零外部圖片／字型／CDN。
+
+## 本次更新的通用偏好與範本同步狀態
+- 查核日期：2026-12-25。已完整閱讀 `C:\projects\AGENTS.md`、`webApp/AGENTS.md`、`webapp-kit/{AGENTS,START,design,publishing,languages,legal}.md`、`POKER-GAME-SPEC.md` 與 `KNOWLEDGE-POKER.md`。
+- 本案為獨立首版實作，完全對齊 R030 / R034 / R037 / R042 / R053 與撲克憲法全部適用條款。
+
+## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
+- **待補發布後核對**：詳見下方「GitHub 儲存庫、分支、Pages 來源、正式網址」與實測結果更新。
+
+## 本機預覽、測試、建置及發布指令
+```powershell
+cd C:\projects\webApp\spider-solitaire
+node tools/prepare-preview.mjs
+node tools/test-differential.mjs
+node tools/test-properties.mjs
+node tools/calibrate-levels.mjs
+node tools/test-mutation.mjs
+node tools/test-record-share.mjs
+node --test tools/verify.mjs
+node tools/test-e2e-edge.mjs
+node tools/preview.mjs 4173
+```
+
+## 一鍵補發布指令（若建倉遇 HTTP 403 rate limit 時於冷卻後執行）
+```powershell
+cd C:\projects\webApp\spider-solitaire
+gh repo create peterkuo/spider-solitaire --public --source=. --remote=origin --description "Classic 104-card Spider Solitaire with 1/2/4 suits, same-suit run drag, unlimited undo/forward, fair Lv.1–6 hints, daily QR races, 10 puzzles, 18 languages, and offline HTML."
+git push -u origin main
+gh api --method POST repos/peterkuo/spider-solitaire/pages -f "source[branch]=main" -f "source[path]=/"
+gh repo edit peterkuo/spider-solitaire --homepage "https://peterkuo.github.io/spider-solitaire/"
+cd C:\projects\webApp\webapp-kit
+node tools/catalog.mjs --add spider-solitaire "Spider Solitaire Classic"
+node tools/publish-app.mjs spider-solitaire --sync
+node tools/catalog.mjs --refresh
+```
+
+## GitHub 儲存庫、分支、Pages 來源、正式網址
+- 預期儲存庫：`https://github.com/peterkuo/spider-solitaire`（待本次執行 `gh repo create` 後更新狀態）
+- 分支與 Pages 來源：`main` 根目錄 (`/`)
+- 預期正式網址：`https://peterkuo.github.io/spider-solitaire/`
+
+## 統計、搜尋驗證及索引狀態
+- GoatCounter 端點 `https://taione.goatcounter.com/count`（路徑 `/spider-solitaire/`，僅正式站單次匿名請求，已於 `verify.mjs` 模擬驗證）。
+- Google Search Console：尚未設定。
+
+## 已測項目與結果、實機待測項目
+- 詳見 [AUDIT_REPORT.md](../AUDIT_REPORT.md)：
+  - Gate 1 差分測試：**PASS**（60 局、13,930 狀態、13,925 步）
+  - Gate 2 屬性不變量與 AI 視野隔離：**PASS**（10/10 殘局、200 局 104 張守恆＋悔棋／前進、AI L1–L6 零洩漏）
+  - Gate 3 L1–L6 校準：**PASS**（`0.33 → 3.47 → 4.73 → 5.83 → 6.10 → 6.33`，0 非法步，L6 P95=`9.0ms`）
+  - Gate 4 定向突變測試：**PASS**（`12/12 = 100% KILLED`）
+  - Gate 5 分享／變體／牌譜／QR：**PASS**（12 組規則往返、10 題 QR SVG、336 天每日唯一、6 項竄改拒收）
+  - Gate 6 Kit Verify (`16/16`) + Headless Edge CDP 雙視窗 E2E：**PASS**（`1280×800` `0px`、`390×844` `0px` / 10 列 `36px` / 3 分頁、QR `184×184`、`pz07`/`pz10`/離線 `file://` OK、0 error）
+- **待實機驗收**：iOS Safari / Android Chrome 真機觸控拖曳手感、手機 10 列實際可讀性、主畫面安裝與更新隔離。
+
+## 已知限制與下一步
+- 本機無歷史發布版，因此 `history/index.json` 為 `[]`（符合 R009 首發規則）。
+- `locales.js` 的 15 個非中英文語系已完成核心介面與更新說明本地化，長段落玩法說明採英文清晰備援（日後 `v002` 可逐語系潤飾）。
