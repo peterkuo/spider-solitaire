@@ -23,7 +23,8 @@
 - 本案為獨立首版實作，完全對齊 R030 / R034 / R037 / R042 / R053 與撲克憲法全部適用條款。
 
 ## 共用 webApps.html 與 GitHub 公開 webApps 目錄各自的登記及驗收狀態
-- **待補發布後核對**：詳見下方「GitHub 儲存庫、分支、Pages 來源、正式網址」與實測結果更新。
+- **Local 測試清單（`webapp-kit/catalog.local`）**：已執行 `node tools/catalog.mjs --add spider-solitaire "Spider Solitaire Classic"`（exit 0）。
+- **GitHub 公開目錄（`webApps`）**：**尚未自動同步**（本機連線 `peterkuo.github.io:443` 逾時，待可連線確認正式站 HTTP 200 後再執行 `node tools/publish-app.mjs spider-solitaire --sync` 與 `node tools/catalog.mjs --refresh`）。
 
 ## 本機預覽、測試、建置及發布指令
 ```powershell
@@ -53,9 +54,12 @@ node tools/catalog.mjs --refresh
 ```
 
 ## GitHub 儲存庫、分支、Pages 來源、正式網址
-- 預期儲存庫：`https://github.com/peterkuo/spider-solitaire`（待本次執行 `gh repo create` 後更新狀態）
-- 分支與 Pages 來源：`main` 根目錄 (`/`)
-- 預期正式網址：`https://peterkuo.github.io/spider-solitaire/`
+- 儲存庫：`https://github.com/peterkuo/spider-solitaire`（**已建立，公開 Repo**）
+- 分支與 Pages 來源：`main` 根目錄 (`/`)，`https_enforced: true`
+- 正式網址：`https://peterkuo.github.io/spider-solitaire/`
+- 首次發布提交：`ea3ea23e06a0901117bf8bebec5a0d627791e819`（`origin/main` 已比對一致）
+- Pages 建置狀態：`gh api repos/peterkuo/spider-solitaire/pages/builds/latest` 回報 **`"status": "built"`**（`2026-12-25T05:59:23Z`）。
+- **待確認**：本機網路直連 `peterkuo.github.io:443` 逾時（curl/fetch timeout），尚待手機或可連線環境實測正式站首頁、`version.js`、GoatCounter 與同步公開目錄 `webApps`。
 
 ## 統計、搜尋驗證及索引狀態
 - GoatCounter 端點 `https://taione.goatcounter.com/count`（路徑 `/spider-solitaire/`，僅正式站單次匿名請求，已於 `verify.mjs` 模擬驗證）。
