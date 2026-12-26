@@ -398,9 +398,9 @@ html[data-felt="linen"] .spider-col {
   pointer-events: none;
 }
 
-/* Bottom Felt Quick Controls */
+/* Bottom Felt Quick Controls (Mobile only; Desktop uses right sidebar & stock deck) */
 .table-bottom-bar {
-  display: flex;
+  display: none;
   align-items: center;
   justify-content: center;
   gap: 6px;
@@ -408,8 +408,8 @@ html[data-felt="linen"] .spider-col {
   flex-wrap: nowrap;
 }
 .felt-btn {
-  min-height: 40px;
-  padding: 0 11px;
+  min-height: 44px;
+  padding: 0 10px;
   border-radius: 10px;
   border: 1px solid var(--felt-border);
   background: rgba(251, 249, 244, 0.94);
@@ -619,6 +619,17 @@ html[data-felt="linen"] .spider-col {
 .move-log li.empty-log { list-style: none; color: var(--muted); margin-left: -20px; cursor: default; }
 
 /* Evaluation Panel */
+.eval-head-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.eval-head-controls .level-select {
+  height: 30px;
+  min-width: 68px;
+  font-size: 0.78rem;
+  padding: 0 6px;
+}
 .status-pill {
   font-size: 0.7rem;
   padding: 1px 7px;
@@ -859,12 +870,13 @@ html[data-felt="linen"] .spider-col {
 
 /* Mobile <= 959px: Full-Viewport 10-Col Spider + 3 Lightweight Tabs (0px horizontal overflow) */
 @media (max-width: 959px) {
-  .topbar { flex-wrap: wrap; padding: 4px 8px 5px; gap: 4px; }
+  .topbar { flex-wrap: wrap; padding: 3px 8px 4px; gap: 4px; }
   .brand-row { width: 100%; justify-content: flex-start; gap: 6px; }
-  .app-title { font-size: 0.98rem; }
+  .app-title { font-size: 0.96rem; }
   .top-controls { width: 100%; justify-content: space-between; }
-  .level-select { flex: 0 0 auto; min-width: 68px; }
-  .lang-select { flex: 1 1 auto; min-width: 7.4rem; white-space: nowrap; }
+  .lang-select { flex: 1 1 auto; min-width: 7.4rem; height: 44px; white-space: nowrap; }
+  .topbar .icon-btn { width: 44px; height: 44px; min-width: 44px; }
+  .table-bottom-bar { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; }
 
   .workspace { grid-template-columns: minmax(0, 1fr); padding: 3px 3px 4px; gap: 0; }
   .pane-side { display: none; }
@@ -909,7 +921,7 @@ html[data-felt="linen"] .spider-col {
   .hud-pill { padding: 1px 5px; font-size: 0.65rem; }
   .hud-pill small { font-size: 0.6rem; }
   .rule-tag { font-size: 0.64rem; padding: 1px 6px; }
-  .felt-btn { min-height: 38px; padding: 0 8px; font-size: 0.76rem; }
+  .felt-btn { min-height: 44px; padding: 0 4px; font-size: 0.76rem; overflow: hidden; text-overflow: ellipsis; }
   .rules-grid, .puzzle-list { grid-template-columns: minmax(0, 1fr); }
   .side-toolbar { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr); }
   .tool-btn { font-size: 0.72rem; padding: 0 4px; }

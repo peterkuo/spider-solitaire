@@ -11,7 +11,7 @@
 
 ## 檔案分工、資料保存、版本與快取機制
 - 核心與介面：`spider-core.js`（104 張雙副牌引擎、10 題庫、`SPIDER-RECORD v1`）、`spider-ai.js`（公平視野隔離 Lv.1–Lv.6 與 `◎ 評估`）、`poker-cards.js`（共用純 SVG 牌面＋選用 `spiderStrip` / `locked`）、`qr.js`（共用純 JS QR 編碼）、`app.js`（UI／Pointer 拖曳／自適應列間距）、`locales.js`（18 語系）、`style.css`（四款護眼桌布＋響應式 10 列）、`index.html`。
-- 工具與快取：`sw.js`、`site.js`（GoatCounter 僅正式站 `/spider-solitaire/` 匿名單次計數）、`download.js`（`Ctrl+S`/`⌘S`）、`versions.js`、`offline.html`（`node tools/offline.mjs`）、`version.js`（`v001`）。
+- **工具與快取**：`sw.js`、`site.js`（GoatCounter 僅正式站 `/spider-solitaire/` 匿名單次計數）、`download.js`（`Ctrl+S`/`⌘S`）、`versions.js`、`offline.html`（`node tools/offline.mjs`）、`version.js`（`v002`）。
 - 本機儲存鍵（`schemaVersion: 1`、`try/catch` 安全包裝）：`spider-solitaire:v1:prefs`、`spider-solitaire:v1:stats`（依 `s1` / `s2` / `s4` 分離）、`spider-solitaire:v1:game`。
 
 ## 單檔離線版產生與驗收、授權和素材來源
@@ -80,6 +80,11 @@ node tools/catalog.mjs --refresh
   - 本次最小局部 Diff 修復 8 項問題：`spider-core.js`（`isMovableRun`/`canDropOn` 整數邊界防護、`parseRecord` `moves` 模式殘局分數歸零、`applyMoveInPlace` 空指令 `reason: 'unknownMove'`）、`spider-ai.js`（`visibleStateOf` 優先讀 `stockCount`）、`app.js`（成對 `countedPlay`/`countedWin` 防重玩與匯入使勝率破 100%、`tryLoadFromHash` 與 `tryRestoreSavedGame` 於初始化／重放前同步套用殘局變體規則與分數、`ioImportBtn` 清空舊局暫存與重算評估、集中式 `cancelDrag()`/`cleanup()` 與損毀 `localStorage` 欄位淨化）。
   - 既有套件全數重跑通過：differential 60 局、properties 10 殘局＋200 局、mutation 12/12、record-share 12 組合、`verify.mjs` 16/16、`stability-lint` 0 error / 0 warn。
   - `[KNOWN_BUGS_CANDIDATE]` [殘局／題庫變體規則套用時機錯位] 載入殘局或匯入牌譜後才覆寫 `state.rules`（或讀檔還原題庫忽略 `saved.rules` 變體開關），會導致 `initialSnapshot`、起始分數與存檔脫鉤並在重整時重放失敗 -> 變體開關與對應起始分數必須在 `initRoundFromState`／存檔重放與 `parseRecord` 推演開始前完成套用。
+- **依 `docs/REVIEW.md` Top 3 與關鍵 Bug 修繕（2026-12-26，升版 `v002`）**：
+  - 手機與桌機工具列重整：桌機（`>= 960px`）隱藏與右側欄重複的 `.table-bottom-bar` 釋放牌列高度；手機（`<= 959px`）底欄改為 `↶ 悔棋`、`提示`、`發 10 張`、`☰ 模式`（44px 觸控熱區），並於 `#modeDialog` 補上「殘局題庫」直達鍵與維持「今日挑戰」入口；頂欄 `.icon-btn` 與 `#language` 手機均達 44px 熱區。
+  - 頂欄與設定去重複：將 `#levelSelect`（Lv.1–Lv.6）自 `.topbar` 移入 `.panel-eval` 標題列旁；移除 `#modeDialog` 重複的 `Appearance` 區塊（統一由 `?` 說明設定控制）；`#newRoundBtn` 加入進行中牌局（`moves > 0 && !won`）3.5 秒二次點擊防誤觸（Top Layer Toast 提示）。
+  - 實作邊界修復與分享升級：`played` 改為首步移動才計次（零步換牌不扣勝率、重玩同局不重複計勝率）；`#ioImportBtn` 匯入牌譜重設 `elapsedSec = 0` 並重啟計時器；`.scard` 補齊鍵盤 `Enter`/`Space` 智慧移牌與選取；通關後 `openShareDialog` 帶入步數／分數／時間挑戰文案（同步更新 `locales.js` 18 語系）。
+  - 驗證結果：`node tools/prepare-preview.mjs` 重建 `v002` + `offline.html`、`verify.mjs` 16/16 PASS、`state-test.mjs` 1,000 games PASS、`test-record-share.mjs` PASS、`stability-lint` 0 error / 0 warn、`test-e2e-edge.mjs` PASS（桌機/手機 0px 溢出、離線 54 張 SVG 正常）、`stability-smoke` 5/5 gates PASS。
 - **待實機驗收**：iOS Safari / Android Chrome 真機觸控拖曳手感、手機 10 列實際可讀性、主畫面安裝與更新隔離。
 
 ## 已知限制與下一步

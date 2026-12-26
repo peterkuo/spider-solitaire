@@ -63,6 +63,7 @@
   let visitedKeys = new Set();
   let countedWin = false;
   let countedPlay = false;
+  let canCountPlay = false;
   let elapsedSec = 0;
   let timerHandle = null;
   let selectedRun = null; // { col, startIdx }
@@ -70,6 +71,7 @@
   let lastEval = null;
   let dragCtx = null;
   let resetConfirmAt = 0;
+  let newRoundConfirmAt = 0;
   let toastTimer = null;
 
   // DOM helpers
@@ -221,7 +223,8 @@
       tokens: moveTokens.slice(0, histIndex),
       elapsedSec,
       countedWin,
-      countedPlay
+      countedPlay,
+      canCountPlay
     });
   }
 
@@ -276,13 +279,9 @@
     lastEval = null;
     countedWin = false;
     countedPlay = false;
+    canCountPlay = !state.puzzleId && !opts?.skipCount;
+    newRoundConfirmAt = 0;
     elapsedSec = 0;
-    if (!state.puzzleId && !opts?.skipCount) {
-      const b = bucketOf(state.rules);
-      b.played += 1;
-      countedPlay = true;
-      storageWrite(STATS_KEY, statsMap);
-    }
     rebuildVisited();
     saveGame();
     if (prefs.evalOn) runEval();
@@ -344,6 +343,13 @@
     selectedRun = null;
     hintTarget = null;
     visitedKeys.add(Core.visibleStateKey(state));
+
+    if (canCountPlay && !countedPlay) {
+      const b = bucketOf(state.rules);
+      b.played += 1;
+      countedPlay = true;
+      storageWrite(STATS_KEY, statsMap);
+    }
 
     if (state.completed.length > prevSets && !state.won) {
       showToast(t('suitCompletedToast'));
@@ -931,6 +937,32 @@
         executeMove({ type: 'move', from: selectedRun.col, startIdx: selectedRun.startIdx, to: toCol });
       }
     });
+
+    // Keyboard activation (Enter / Space) for focused movable cards
+    grid.addEventListener('keydown', ev => {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      const cardEl = ev.target.closest('.scard');
+      if (!cardEl || !state || state.won) return;
+      const fromCol = Number(cardEl.dataset.col);
+      const startIdx = Number(cardEl.dataset.idx);
+      if (!Core.isMovableRun(state.columns[fromCol], startIdx)) return;
+      ev.preventDefault();
+      if (selectedRun && selectedRun.col !== fromCol) {
+        if (Core.canDropOn(state, selectedRun.col, selectedRun.startIdx, fromCol)) {
+          executeMove({ type: 'move', from: selectedRun.col, startIdx: selectedRun.startIdx, to: fromCol });
+          return;
+        }
+      }
+      const smart = Core.getSmartMove(state, fromCol, startIdx);
+      if (smart) {
+        executeMove(smart);
+      } else {
+        selectedRun = (selectedRun && selectedRun.col === fromCol && selectedRun.startIdx === startIdx)
+          ? null
+          : { col: fromCol, startIdx };
+        renderTableau();
+      }
+    });
   }
 
   // ---- Share URL & QR Dialog ----
@@ -949,12 +981,25 @@
   function openShareDialog() {
     const shareUrl = buildShareUrl();
     const rText = rulesLabel(state.rules);
+    const timeStr = formatTime(elapsedSec);
     if (state.puzzleId) {
       const spec = Core.PUZZLES.find(p => p.id === state.puzzleId);
       const title = spec?.title[document.documentElement.lang] || spec?.title.en || state.puzzleId;
-      $('shareDesc').textContent = t('shareDescPuzzle', { title, rules: rText });
+      $('shareDesc').textContent = state.won
+        ? t('shareDescPuzzleWon', { title, rules: rText, moves: state.moves, time: timeStr })
+        : t('shareDescPuzzle', { title, rules: rText });
     } else if (state.dailyKey) {
-      $('shareDesc').textContent = t('shareDescDaily', { daily: state.dailyKey, seed: state.seed, rules: rText });
+      if (state.won) {
+        $('shareDesc').textContent = state.rules.scoring === 'moves'
+          ? t('shareDescDailyWonMoves', { daily: state.dailyKey, seed: state.seed, rules: rText, moves: state.moves, time: timeStr })
+          : t('shareDescDailyWon', { daily: state.dailyKey, seed: state.seed, rules: rText, moves: state.moves, time: timeStr, score: state.score });
+      } else {
+        $('shareDesc').textContent = t('shareDescDaily', { daily: state.dailyKey, seed: state.seed, rules: rText });
+      }
+    } else if (state.won) {
+      $('shareDesc').textContent = state.rules.scoring === 'moves'
+        ? t('shareDescDealWonMoves', { seed: state.seed, rules: rText, moves: state.moves, time: timeStr })
+        : t('shareDescDealWon', { seed: state.seed, rules: rText, moves: state.moves, time: timeStr, score: state.score });
     } else {
       $('shareDesc').textContent = t('shareDescDeal', { seed: state.seed, rules: rText });
     }
@@ -1016,8 +1061,6 @@
     $('rScoring').value = prefs.rules.scoring;
     $('rAllowEmptyDeal').checked = Boolean(prefs.rules.allowEmptyDeal);
     $('dealJumpInput').value = String(state?.seed || 1);
-    $('feltSelect').value = prefs.felt;
-    $('fourColorToggle').checked = Boolean(prefs.fourColor);
     $('modeDialog').showModal();
   }
 
@@ -1100,7 +1143,8 @@
       elapsedSec = (typeof saved.elapsedSec === 'number' && Number.isFinite(saved.elapsedSec) && saved.elapsedSec >= 0)
         ? Math.floor(saved.elapsedSec) : 0;
       countedWin = Boolean(saved.countedWin);
-      countedPlay = typeof saved.countedPlay === 'boolean' ? saved.countedPlay : !cur.puzzleId;
+      countedPlay = typeof saved.countedPlay === 'boolean' ? saved.countedPlay : (!cur.puzzleId && toks.length > 0);
+      canCountPlay = typeof saved.canCountPlay === 'boolean' ? saved.canCountPlay : (!cur.puzzleId && !countedPlay);
       rebuildVisited();
       startTimer();
       return true;
@@ -1122,21 +1166,10 @@
       if (prefs.evalOn) runEval();
       renderAll();
     });
-    $('feltSelect').addEventListener('change', ev => {
-      prefs.felt = ev.target.value;
-      storageWrite(PREF_KEY, prefs);
-      applyTheme();
-    });
     $('helpFeltSelect').addEventListener('change', ev => {
       prefs.felt = ev.target.value;
       storageWrite(PREF_KEY, prefs);
       applyTheme();
-    });
-    $('fourColorToggle').addEventListener('change', ev => {
-      prefs.fourColor = ev.target.checked;
-      storageWrite(PREF_KEY, prefs);
-      applyTheme();
-      renderAll();
     });
     $('helpFourColor').addEventListener('change', ev => {
       prefs.fourColor = ev.target.checked;
@@ -1149,6 +1182,7 @@
     $('resultShareBtn').addEventListener('click', openShareDialog);
     $('help').addEventListener('click', () => $('helpDialog').showModal());
     $('modeBtn').addEventListener('click', openModeDialog);
+    $('tableModeBtn')?.addEventListener('click', openModeDialog);
     $('ioBtn').addEventListener('click', openIODialog);
     $('puzzleBtn').addEventListener('click', openPuzzleDialog);
     $('dailyBtn').addEventListener('click', () => loadDaily());
@@ -1163,8 +1197,19 @@
     $('puzzleHintBtn').addEventListener('click', showOneHint);
 
     const newGame = () => loadDeal(Math.floor(Math.random() * 999999) + 1);
-    $('newRoundBtn').addEventListener('click', newGame);
-    $('tableNewBtn').addEventListener('click', newGame);
+    const confirmNewGame = () => {
+      if (state && state.moves > 0 && !state.won) {
+        const now = Date.now();
+        if (now - newRoundConfirmAt > 3500) {
+          newRoundConfirmAt = now;
+          showToast(t('newRoundConfirm'));
+          return;
+        }
+      }
+      newRoundConfirmAt = 0;
+      newGame();
+    };
+    $('newRoundBtn').addEventListener('click', confirmNewGame);
     $('resultNextBtn').addEventListener('click', newGame);
     $('replayDealBtn').addEventListener('click', replaySameDeal);
     $('resultReplayBtn').addEventListener('click', replaySameDeal);
@@ -1202,6 +1247,10 @@
       storageWrite(PREF_KEY, prefs);
       loadDaily();
       $('modeDialog').close();
+    });
+    $('modePuzzleBtn')?.addEventListener('click', () => {
+      $('modeDialog').close();
+      openPuzzleDialog();
     });
     $('applyModeBtn').addEventListener('click', () => {
       prefs.rules = Core.normalizeRules({
@@ -1248,11 +1297,13 @@
       histIndex = moveTokens.length;
       countedWin = Boolean(state.won);
       countedPlay = false;
+      canCountPlay = false;
       selectedRun = null;
       hintTarget = null;
       elapsedSec = 0;
       rebuildVisited();
       saveGame();
+      startTimer();
       if (prefs.evalOn) runEval();
       else lastEval = null;
       renderAll();
