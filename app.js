@@ -70,6 +70,7 @@
   let hintTarget = null;  // { move }
   let lastEval = null;
   let dragCtx = null;
+  let resultDismissed = false;
   let resetConfirmAt = 0;
   let newRoundConfirmAt = 0;
   let toastTimer = null;
@@ -279,6 +280,7 @@
     lastEval = null;
     countedWin = false;
     countedPlay = false;
+    resultDismissed = false;
     canCountPlay = !state.puzzleId && !opts?.skipCount;
     newRoundConfirmAt = 0;
     elapsedSec = 0;
@@ -668,6 +670,7 @@
     const stTag = $('evalStatusTag');
     stTag.textContent = prefs.evalOn ? t('evalOn') : t('evalOff');
     stTag.classList.toggle('on', Boolean(prefs.evalOn));
+    stTag.setAttribute('aria-pressed', String(Boolean(prefs.evalOn)));
 
     // Stats (separated by 1/2/4 suits)
     const b = bucketOf(state.rules);
@@ -699,7 +702,7 @@
 
     // Victory overlay
     const result = $('roundResult');
-    if (state.won) {
+    if (state.won && !resultDismissed) {
       if (state.puzzleId) {
         $('resultSub').textContent = t('wonPuzzleSub', { score, moves: state.moves, time: formatTime(elapsedSec) });
       } else if (state.rules.scoring === 'moves') {
@@ -709,6 +712,7 @@
       }
       result.hidden = false;
     } else {
+      if (!state.won) resultDismissed = false;
       result.hidden = true;
     }
 
@@ -830,6 +834,23 @@
     }
   }
 
+  function findColAtPoint(clientX, clientY) {
+    const el = document.elementFromPoint(clientX, clientY);
+    const grid = $('tableauGrid');
+    if (!el || !grid || (el !== grid && !grid.contains(el))) return -1;
+    const hitCol = el.closest('.spider-col');
+    if (hitCol) return Number(hitCol.dataset.col);
+    for (let c = 0; c < Core.NUM_COLS; c++) {
+      const colEl = $('col' + c);
+      if (!colEl) continue;
+      const r = colEl.getBoundingClientRect();
+      if (clientX >= r.left - 3 && clientX <= r.right + 3 && clientY >= r.top && clientY <= r.bottom) {
+        return c;
+      }
+    }
+    return -1;
+  }
+
   function setupTableauPointerEvents() {
     const grid = $('tableauGrid');
     grid.addEventListener('pointerdown', ev => {
@@ -893,15 +914,11 @@
       clearDropHighlights();
 
       if (ctx.moved) {
-        // Locate target column under pointer
-        const el = document.elementFromPoint(ev.clientX, ev.clientY);
-        const colTarget = el?.closest?.('.spider-col');
-        if (colTarget) {
-          const toCol = Number(colTarget.dataset.col);
-          if (Core.canDropOn(state, ctx.fromCol, ctx.startIdx, toCol)) {
-            executeMove({ type: 'move', from: ctx.fromCol, startIdx: ctx.startIdx, to: toCol });
-            return;
-          }
+        // Locate target column under pointer (empty columns have pointer-events: none)
+        const toCol = findColAtPoint(ev.clientX, ev.clientY);
+        if (toCol >= 0 && Core.canDropOn(state, ctx.fromCol, ctx.startIdx, toCol)) {
+          executeMove({ type: 'move', from: ctx.fromCol, startIdx: ctx.startIdx, to: toCol });
+          return;
         }
         renderTableau();
       } else {
@@ -927,13 +944,11 @@
     grid.addEventListener('pointerup', finishPointer);
     grid.addEventListener('pointercancel', finishPointer);
 
-    // Allow clicking an empty column to drop selected run
+    // Allow clicking an empty column to drop selected run (cols use pointer-events: none)
     grid.addEventListener('click', ev => {
       if (!selectedRun || ev.target.closest('.scard')) return;
-      const colEl = ev.target.closest('.spider-col');
-      if (!colEl) return;
-      const toCol = Number(colEl.dataset.col);
-      if (Core.canDropOn(state, selectedRun.col, selectedRun.startIdx, toCol)) {
+      const toCol = findColAtPoint(ev.clientX, ev.clientY);
+      if (toCol >= 0 && Core.canDropOn(state, selectedRun.col, selectedRun.startIdx, toCol)) {
         executeMove({ type: 'move', from: selectedRun.col, startIdx: selectedRun.startIdx, to: toCol });
       }
     });
@@ -1193,6 +1208,11 @@
     $('tableUndoBtn').addEventListener('click', undoStep);
     $('redoBtn').addEventListener('click', forwardStep);
     $('evalToggleBtn').addEventListener('click', toggleEval);
+    $('evalStatusTag').addEventListener('click', toggleEval);
+    $('resultDismissBtn').addEventListener('click', () => {
+      resultDismissed = true;
+      $('roundResult').hidden = true;
+    });
     $('tableHintBtn').addEventListener('click', showOneHint);
     $('puzzleHintBtn').addEventListener('click', showOneHint);
 
@@ -1297,6 +1317,7 @@
       histIndex = moveTokens.length;
       countedWin = Boolean(state.won);
       countedPlay = false;
+      resultDismissed = false;
       canCountPlay = false;
       selectedRun = null;
       hintTarget = null;

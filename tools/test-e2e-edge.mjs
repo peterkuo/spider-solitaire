@@ -126,24 +126,69 @@ try {
   await desk.client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
   await wait(800);
 
-  const dInfo = await desk.client.eval(`({
-    lang: document.documentElement.lang,
-    version: document.getElementById('version')?.textContent,
-    overflow: document.documentElement.scrollWidth > window.innerWidth + 1,
-    hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
-    mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
-    cardSvgs: document.querySelectorAll('#tableauGrid svg.pcard-svg').length,
-    colCount: document.querySelectorAll('#tableauGrid .spider-col').length,
-    completedSlots: document.querySelectorAll('#completedRow .c-slot').length,
-    stockBadge: document.getElementById('stockBadge')?.textContent,
-    score: document.getElementById('hudScore')?.textContent,
-    undoText: document.getElementById('undoBtn')?.textContent,
-    fwdText: document.getElementById('redoBtn')?.textContent,
-    moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href')
-  })`);
+  const dInfo = await desk.client.eval(`(() => {
+    const tableRect = document.querySelector('.pane-table').getBoundingClientRect();
+    const topbarRect = document.querySelector('.topbar').getBoundingClientRect();
+    const sideRect = document.querySelector('.pane-side').getBoundingClientRect();
+    const cols = [...document.querySelectorAll('#tableauGrid .spider-col')];
+    const emptyCSlots = [...document.querySelectorAll('#completedRow .c-slot:not(.filled)')];
+    const colIsolationOk = cols.every(c => {
+      const cs = getComputedStyle(c);
+      return cs.pointerEvents === 'none' && cs.zIndex === '0';
+    });
+    const slotIsolationOk = emptyCSlots.every(s => {
+      const cs = getComputedStyle(s);
+      return cs.pointerEvents === 'none' && cs.zIndex === '0';
+    });
+    const cardHits = cols.map((c, idx) => {
+      const cards = c.querySelectorAll('.scard');
+      const bottom = cards[cards.length - 1];
+      if (!bottom) return { idx, ok: false, reason: 'no card' };
+      const r = bottom.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.78);
+      return {
+        idx,
+        ok: hit === bottom && getComputedStyle(bottom).pointerEvents === 'auto',
+        hitTag: hit?.tagName,
+        hitClass: hit?.className
+      };
+    });
+    return {
+      lang: document.documentElement.lang,
+      version: document.getElementById('version')?.textContent,
+      overflow: document.documentElement.scrollWidth > window.innerWidth,
+      tableTop: Math.round(tableRect.top),
+      topbarTop: Math.round(topbarRect.top),
+      tableRight: Math.round(tableRect.right),
+      topbarLeft: Math.round(topbarRect.left),
+      tableHeight: Math.round(tableRect.height),
+      sideWidth: Math.round(sideRect.width),
+      colIsolationOk,
+      slotIsolationOk,
+      cardHitsOk: cardHits.every(h => h.ok),
+      badHits: cardHits.filter(h => !h.ok),
+      hasSide: getComputedStyle(document.querySelector('.pane-side')).display !== 'none',
+      mobileTabsHidden: getComputedStyle(document.querySelector('.mobile-tabs')).display === 'none',
+      cardSvgs: document.querySelectorAll('#tableauGrid svg.pcard-svg').length,
+      colCount: cols.length,
+      completedSlots: document.querySelectorAll('#completedRow .c-slot').length,
+      stockBadge: document.getElementById('stockBadge')?.textContent,
+      score: document.getElementById('hudScore')?.textContent,
+      undoText: document.getElementById('undoBtn')?.textContent,
+      fwdText: document.getElementById('redoBtn')?.textContent,
+      moreAppsHref: document.getElementById('moreAppsLink')?.getAttribute('href')
+    };
+  })()`);
   assert.equal(dInfo.lang, 'zh-TW');
   assert.match(dInfo.version, /^v\d{3,} by TaiOne$/);
   assert.equal(dInfo.overflow, false, 'Desktop horizontal overflow!');
+  assert.ok(Math.abs(dInfo.tableTop - dInfo.topbarTop) <= 1, `Left table top (${dInfo.tableTop}) must align with topbar top (${dInfo.topbarTop})`);
+  assert.ok(dInfo.topbarLeft >= dInfo.tableRight - 1, `Topbar (${dInfo.topbarLeft}) must sit in right sidebar next to table (${dInfo.tableRight})`);
+  assert.ok(dInfo.tableHeight >= 770, `Left table must fill full desktop height, got ${dInfo.tableHeight}px`);
+  assert.ok(dInfo.sideWidth >= 306 && dInfo.sideWidth <= 346, `Right sidebar width out of 308-344px spec: ${dInfo.sideWidth}px`);
+  assert.equal(dInfo.colIsolationOk, true, 'All .spider-col must have pointer-events: none and z-index: 0');
+  assert.equal(dInfo.slotIsolationOk, true, 'All empty .c-slot must have pointer-events: none and z-index: 0');
+  assert.equal(dInfo.cardHitsOk, true, 'Bottom half hit-test failed on desktop: ' + JSON.stringify(dInfo.badHits));
   assert.equal(dInfo.hasSide, true, 'Desktop dual-pane missing!');
   assert.equal(dInfo.mobileTabsHidden, true, 'Mobile tabs must be hidden on desktop!');
   assert.equal(dInfo.cardSvgs, 54, 'Initial Spider tableau must render 54 cards');
@@ -177,7 +222,27 @@ try {
   await wait(150);
   assert.equal(await desk.client.eval(`document.querySelectorAll('#tableauGrid svg.pcard-svg').length`), 64);
 
-  // Enable Eval ("◎ 評估"), execute 1 step
+  // Enable Eval ("◎ 評估"), verify evalStatusTag pill is a real toggle button, execute 1 step
+  await desk.client.eval(`document.getElementById('sideTabEval').click()`);
+  await wait(120);
+  const pillBefore = await desk.client.eval(`(() => {
+    const el = document.getElementById('evalStatusTag');
+    return { tag: el?.tagName, pressed: el?.getAttribute('aria-pressed'), text: el?.textContent?.trim() };
+  })()`);
+  assert.equal(pillBefore.tag, 'BUTTON', '#evalStatusTag must be a <button>, not a fake <span> pill');
+  assert.equal(pillBefore.pressed, 'false');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(300);
+  const pillOn = await desk.client.eval(`(() => {
+    const el = document.getElementById('evalStatusTag');
+    return { pressed: el?.getAttribute('aria-pressed'), text: el?.textContent?.trim(), hasOn: el?.classList.contains('on') };
+  })()`);
+  assert.equal(pillOn.pressed, 'true');
+  assert.equal(pillOn.hasOn, true);
+  assert.notEqual(pillOn.text, pillBefore.text, 'Clicking eval pill must update its label');
+  await desk.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(150);
+  assert.equal(await desk.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'false');
   await desk.client.eval(`document.getElementById('evalToggleBtn').click()`);
   await wait(350);
   const evalCheck = await desk.client.eval(`({
@@ -201,14 +266,23 @@ try {
   assert.equal(qrCheck.ok, true, 'QR <svg> must render visibly in Share dialog');
   await desk.client.eval(`document.getElementById('shareDialog').close()`);
 
-  // Check pz07 empty-column stock deal block warning banner
+  // Check pz07 empty-column stock deal block warning banner & empty-col pointer isolation
   await desk.client.eval(`window.SpiderApp.loadPuzzle('pz07-final-deal-timing')`);
   await wait(200);
-  const blockBanner = await desk.client.eval(`({ hidden: document.getElementById('statusBanner').hidden, txt: document.getElementById('statusBanner').textContent })`);
+  const blockBanner = await desk.client.eval(`(() => {
+    const emptyCols = [...document.querySelectorAll('#tableauGrid .spider-col:not(.has-cards)')];
+    return {
+      hidden: document.getElementById('statusBanner').hidden,
+      txt: document.getElementById('statusBanner').textContent,
+      emptyCount: emptyCols.length,
+      emptyIsolated: emptyCols.every(c => getComputedStyle(c).pointerEvents === 'none' && getComputedStyle(c).zIndex === '0')
+    };
+  })()`);
   assert.equal(blockBanner.hidden, false, 'Empty-col stock block banner must appear in pz07');
   assert.match(blockBanner.txt, /空欄/);
+  assert.ok(blockBanner.emptyCount >= 1 && blockBanner.emptyIsolated, 'Empty columns in pz07 must be pointer-events: none, z-index: 0');
 
-  // Solve pz10-grand-spider-finale (4-suit!) -> 8/8 win overlay
+  // Solve pz10-grand-spider-finale (4-suit!) -> 8/8 win overlay + × dismiss button
   await desk.client.eval(`window.SpiderApp.loadPuzzle('pz10-grand-spider-finale')`);
   await wait(150);
   await desk.client.eval(`(() => {
@@ -220,6 +294,11 @@ try {
   assert.equal(wonState.won, true, 'pz10 must win');
   assert.equal(wonState.completed.length, 8);
   assert.equal(await desk.client.eval(`!document.getElementById('roundResult').hidden`), true);
+  assert.equal(await desk.client.eval(`!!document.getElementById('resultDismissBtn')`), true, 'Result overlay must have × dismiss button');
+  await desk.client.eval(`document.getElementById('resultDismissBtn').click()`);
+  await wait(120);
+  assert.equal(await desk.client.eval(`document.getElementById('roundResult').hidden`), true, 'Clicking × must dismiss result overlay');
+  assert.equal(await desk.client.eval(`window.SpiderApp.getState().won`), true, 'Dismissing overlay must keep game state intact');
 
   // Record Export -> Paste Import roundtrip via #ioDialog
   await desk.client.eval(`document.getElementById('ioBtn').click()`);
@@ -238,30 +317,56 @@ try {
   assert.equal(dlState.dailyKey, '20261225');
   assert.deepEqual(dlState.rules, { suits: 2, allowEmptyDeal: true, scoring: 'moves' });
 
+  // Turn eval back off so the mobile tab starts from a clean default state
+  await desk.client.eval(`if (document.getElementById('evalToggleBtn').getAttribute('aria-pressed') === 'true') document.getElementById('evalToggleBtn').click()`);
+  await wait(100);
+
   // ---- 2. Mobile 390x844 full-viewport 10 columns + 3 tabs + 0px horizontal overflow ----
   const mob = await openTab(url + '?lang=zh-TW');
   watchErrors(mob.client, 'mobile');
   await mob.client.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
   await wait(700);
 
-  const mInfo = await mob.client.eval(`({
-    overflowTable: document.documentElement.scrollWidth - window.innerWidth,
-    colCount: document.querySelectorAll('#tableauGrid .spider-col').length,
-    colWidths: [...document.querySelectorAll('#tableauGrid .spider-col')].map(el => Math.round(el.getBoundingClientRect().width)),
-    tabCount: document.querySelectorAll('.mobile-tabs .tab-btn').length
-  })`);
+  const mInfo = await mob.client.eval(`(() => {
+    const cols = [...document.querySelectorAll('#tableauGrid .spider-col')];
+    const cardHits = cols.map((c, idx) => {
+      const cards = c.querySelectorAll('.scard');
+      const bottom = cards[cards.length - 1];
+      if (!bottom) return { idx, ok: false };
+      const r = bottom.getBoundingClientRect();
+      const hit = document.elementFromPoint(r.left + r.width / 2, r.top + r.height * 0.78);
+      return { idx, ok: hit === bottom && getComputedStyle(bottom).pointerEvents === 'auto' };
+    });
+    return {
+      overflowTable: document.documentElement.scrollWidth - window.innerWidth,
+      colCount: cols.length,
+      colWidths: cols.map(el => Math.round(el.getBoundingClientRect().width)),
+      colIsolationOk: cols.every(c => getComputedStyle(c).pointerEvents === 'none' && getComputedStyle(c).zIndex === '0'),
+      cardHitsOk: cardHits.every(h => h.ok),
+      badHits: cardHits.filter(h => !h.ok),
+      tabCount: document.querySelectorAll('.mobile-tabs .tab-btn').length
+    };
+  })()`);
   assert.equal(mInfo.colCount, 10);
   assert.equal(mInfo.tabCount, 3);
   assert.ok(mInfo.overflowTable <= 0, `Mobile table overflow: ${mInfo.overflowTable}px`);
   assert.ok(mInfo.colWidths.every(w => w >= 33), `Mobile 10 cols too narrow: ${mInfo.colWidths.join(',')}`);
+  assert.equal(mInfo.colIsolationOk, true, 'Mobile .spider-col must have pointer-events: none and z-index: 0');
+  assert.equal(mInfo.cardHitsOk, true, 'Mobile lower-half hit-test failed: ' + JSON.stringify(mInfo.badHits));
 
-  // Switch Record -> Eval -> Table preserving all 54 cards
+  // Switch Record -> Eval (test evalStatusTag toggle) -> Table preserving all 54 cards
   await mob.client.eval(`document.getElementById('tabRecord').click()`);
   await wait(150);
   assert.ok((await mob.client.eval(`document.documentElement.scrollWidth - window.innerWidth`)) <= 0, 'Mobile record tab overflow');
   await mob.client.eval(`document.getElementById('tabEval').click()`);
   await wait(150);
   assert.ok((await mob.client.eval(`document.documentElement.scrollWidth - window.innerWidth`)) <= 0, 'Mobile eval tab overflow');
+  await mob.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(200);
+  assert.equal(await mob.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'true');
+  await mob.client.eval(`document.getElementById('evalStatusTag').click()`);
+  await wait(120);
+  assert.equal(await mob.client.eval(`document.getElementById('evalStatusTag').getAttribute('aria-pressed')`), 'false');
   await mob.client.eval(`document.getElementById('tabTable').click()`);
   await wait(150);
   assert.equal(await mob.client.eval(`document.querySelectorAll('#tableauGrid svg.pcard-svg').length`), 54);
@@ -272,10 +377,20 @@ try {
   watchErrors(off.client, 'offline');
   await wait(500);
   assert.equal(await off.client.eval(`document.querySelectorAll('#tableauGrid svg.pcard-svg').length`), 54);
+  assert.equal(await off.client.eval(`document.getElementById('evalStatusTag')?.tagName`), 'BUTTON');
+  assert.equal(await off.client.eval(`!!document.getElementById('resultDismissBtn')`), true);
   assert.equal(await off.client.eval(`document.getElementById('moreAppsLink')?.getAttribute('href')`), 'https://peterkuo.github.io/webApps/');
 
+  // Also spot-check French (long title) on desktop 1280x800 for 0px overflow
+  const fr = await openTab(url + '?lang=fr');
+  watchErrors(fr.client, 'desktop-fr');
+  await fr.client.send('Emulation.setDeviceMetricsOverride', { width: 1280, height: 800, deviceScaleFactor: 1, mobile: false });
+  await wait(450);
+  assert.equal(await fr.client.eval(`document.documentElement.scrollWidth <= window.innerWidth`), true, 'Desktop FR horizontal overflow!');
+  fr.client.close();
+
   assert.equal(errors.length, 0, 'Browser errors:\n' + errors.join('\n'));
-  console.log(`PASS e2e-edge: desktop(1280x800)=0px, mobile(390x844)=${mInfo.overflowTable}px (10cols=${mInfo.colWidths[0]}px, 3tabs), deal/undo/fwd/eval=OK, pz07-block=OK, pz10-4suit=8/8, qr-svg=${qrCheck.w}x${qrCheck.h}, io/deeplink=OK, offline-file=54cards, errors=0`);
+  console.log(`PASS e2e-edge: desktop(1280x800)=0px (tableTop=${dInfo.tableTop}px/${dInfo.tableHeight}px, side=${dInfo.sideWidth}px), mobile(390x844)=${mInfo.overflowTable}px (10cols=${mInfo.colWidths[0]}px, 3tabs), hitTest/isolation=OK, evalPillToggle=OK, resultDismiss=OK, deal/undo/fwd/eval=OK, pz07-block=OK, pz10-4suit=8/8, qr-svg=${qrCheck.w}x${qrCheck.h}, io/deeplink=OK, offline-file=54cards, fr=0px, errors=0`);
   desk.client.close(); dl.client.close(); mob.client.close(); off.client.close();
 } catch (err) {
   console.error('FAIL e2e-edge:', err?.stack || err);

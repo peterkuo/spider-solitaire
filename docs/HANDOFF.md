@@ -85,6 +85,12 @@ node tools/catalog.mjs --refresh
   - 頂欄與設定去重複：將 `#levelSelect`（Lv.1–Lv.6）自 `.topbar` 移入 `.panel-eval` 標題列旁；移除 `#modeDialog` 重複的 `Appearance` 區塊（統一由 `?` 說明設定控制）；`#newRoundBtn` 加入進行中牌局（`moves > 0 && !won`）3.5 秒二次點擊防誤觸（Top Layer Toast 提示）。
   - 實作邊界修復與分享升級：`played` 改為首步移動才計次（零步換牌不扣勝率、重玩同局不重複計勝率）；`#ioImportBtn` 匯入牌譜重設 `elapsedSec = 0` 並重啟計時器；`.scard` 補齊鍵盤 `Enter`/`Space` 智慧移牌與選取；通關後 `openShareDialog` 帶入步數／分數／時間挑戰文案（同步更新 `locales.js` 18 語系）。
   - 驗證結果：`node tools/prepare-preview.mjs` 重建 `v002` + `offline.html`、`verify.mjs` 16/16 PASS、`state-test.mjs` 1,000 games PASS、`test-record-share.mjs` PASS、`stability-lint` 0 error / 0 warn、`test-e2e-edge.mjs` PASS（桌機/手機 0px 溢出、離線 54 張 SVG 正常）、`stability-smoke` 5/5 gates PASS。
+- **依最新 `POKER-GAME-SPEC.md` 版面與互動規範對齊（2026-12-27，沿用 `v002`）**：
+  - **桌機 `>= 960px` 左側 100% 全滿屏大牌桌**：以 CSS Grid ＋ `.workspace { display: contents }` 將 `.topbar` 收進右側欄（`308px–344px`）最上方，左側牌桌從頂到底滿屏（`1280×800` 實測 `tableTop=10px`、`tableHeight=782px`、`side=344px`、`0px` 溢出），同步適度放大桌機 8 個收套槽與發牌堆尺寸。
+  - **玩家家別方位**：單人紙牌略過。
+  - **疊牌與空槽零遮擋（Pointer-Events Isolation）**：`.completed-row`、`.c-slot`、`.spider-col` 一律設 `pointer-events: none; z-index: 0`，僅 `.scard` 設 `pointer-events: auto`；`app.js` 新增 `findColAtPoint()` 確保拖曳或點擊空欄放置牌列不受影響。
+  - **消滅偽按鈕 ＋ 結算彈窗 `×` 關閉鍵**：`#evalStatusTag` 由 `<span>` 改為可點擊切換 `<button>`（同步 `aria-pressed` 與切換 `toggleEval`）；`#roundResult` 補齊右上低調 `×` 關閉鍵（`#resultDismissBtn`，支援 RTL，關閉後保留通關殘局畫面、悔棋或重玩後自動重置）。
+  - **驗證結果**：`node tools/offline.mjs` 重建 `offline.html`、`node --test tools/verify.mjs` **16/16 PASS**、`stability-lint.mjs` **0 error / 0 warn**、`node tools/test-e2e-edge.mjs` **PASS**（桌機 `1280×800` `0px`、`tableTop=10px/782px`、`side=344px`、手機 `390×844` `0px`/`10cols=36px`、`hitTest/isolation=OK`、`evalPillToggle=OK`、`resultDismiss=OK`、`fr=0px`、離線 `file://` 54 張 SVG 正常、`0` error）。
 - **待實機驗收**：iOS Safari / Android Chrome 真機觸控拖曳手感、手機 10 列實際可讀性、主畫面安裝與更新隔離。
 
 ## 已知限制與下一步
