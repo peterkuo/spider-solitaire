@@ -22,7 +22,7 @@
     return {
       rules: { ...state.rules },
       columns,
-      dealsLeft: state.stock ? state.stock.length : 0,
+      dealsLeft: state.stockCount ?? (state.stock ? state.stock.length : 0),
       completedCount: state.completed ? state.completed.length : 0,
       moves: state.moves || 0,
       won: Boolean(state.won)

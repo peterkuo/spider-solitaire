@@ -205,7 +205,7 @@
 
   // Check if slice columns[col][startIdx..end] is a face-up same-suit descending consecutive run
   function isMovableRun(col, startIdx) {
-    if (!col || startIdx < 0 || startIdx >= col.length) return false;
+    if (!col || !Number.isInteger(startIdx) || startIdx < 0 || startIdx >= col.length) return false;
     if (!col[startIdx].faceUp) return false;
     const baseSuit = suitOf(col[startIdx].cardId);
     for (let i = startIdx + 1; i < col.length; i++) {
@@ -234,6 +234,7 @@
 
   function canDropOn(state, fromCol, startIdx, toCol) {
     if (state.won) return false;
+    if (!Number.isInteger(fromCol) || !Number.isInteger(toCol) || !Number.isInteger(startIdx)) return false;
     if (fromCol === toCol || fromCol < 0 || fromCol >= NUM_COLS || toCol < 0 || toCol >= NUM_COLS) return false;
     const origin = state.columns[fromCol];
     if (!isMovableRun(origin, startIdx)) return false;
@@ -293,7 +294,8 @@
   }
 
   function applyMoveInPlace(state, move) {
-    if (!move || state.won) return { ok: false, reason: 'won' };
+    if (!move) return { ok: false, reason: 'unknownMove' };
+    if (state.won) return { ok: false, reason: 'won' };
     const prevScore = state.score;
     const prevMoves = state.moves;
 
@@ -885,6 +887,7 @@
         // Preserve puzzle's suit count so conservation always holds, apply compatible toggles
         cur.rules.allowEmptyDeal = rules.allowEmptyDeal;
         cur.rules.scoring = rules.scoring;
+        if (cur.rules.scoring === 'moves') cur.score = 0;
       } else {
         cur = dealGame(seed, rules, dailyKey ? { dailyKey } : undefined);
       }

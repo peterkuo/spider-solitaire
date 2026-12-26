@@ -35,6 +35,7 @@ node tools/test-properties.mjs
 node tools/calibrate-levels.mjs
 node tools/test-mutation.mjs
 node tools/test-record-share.mjs
+node tools/state-test.mjs
 node --test tools/verify.mjs
 node tools/test-e2e-edge.mjs
 node tools/preview.mjs 4173
@@ -73,6 +74,12 @@ node tools/catalog.mjs --refresh
   - Gate 4 定向突變測試：**PASS**（`12/12 = 100% KILLED`）
   - Gate 5 分享／變體／牌譜／QR：**PASS**（12 組規則往返、10 題 QR SVG、336 天每日唯一、6 項竄改拒收）
   - Gate 6 Kit Verify (`16/16`) + Headless Edge CDP 雙視窗 E2E：**PASS**（`1280×800` `0px`、`390×844` `0px` / 10 列 `36px` / 3 分頁、QR `184×184`、`pz07`/`pz10`/離線 `file://` OK、0 error）
+- **單檔離線版 (`offline.html`)**：`node tools/offline.mjs` 已隨 2026-12-26 穩定性修復重建；`tools/verify.mjs` 16/16 與 `stability-lint` 0 error / 0 warn 通過。
+- **7 點式靜態審查＋1,000 局無頭壓測（2026-12-26）**：
+  - 壓測腳本：[tools/state-test.mjs](../tools/state-test.mjs)（`import { Invariants, runStressTest } from '../../webapp-kit/tools/shared-invariants.mjs'`），執行 `node tools/state-test.mjs` 輸出 `PASS: [spider-solitaire] 1000 games, 0 errors`（涵蓋 10% 重複 `reqId` 冪等、10% 舊 `seq` 亂序丟棄、5% 重連 `controllerEpoch` 切換、每 5 步 JSON 序列化往返與 `AI.visibleStateOf` 資訊隔離、104 張／花色守恆、Undo/Forward 與 `SPIDER-RECORD v1` 往返、每 100 局記憶體穩定）。
+  - 本次最小局部 Diff 修復 8 項問題：`spider-core.js`（`isMovableRun`/`canDropOn` 整數邊界防護、`parseRecord` `moves` 模式殘局分數歸零、`applyMoveInPlace` 空指令 `reason: 'unknownMove'`）、`spider-ai.js`（`visibleStateOf` 優先讀 `stockCount`）、`app.js`（成對 `countedPlay`/`countedWin` 防重玩與匯入使勝率破 100%、`tryLoadFromHash` 與 `tryRestoreSavedGame` 於初始化／重放前同步套用殘局變體規則與分數、`ioImportBtn` 清空舊局暫存與重算評估、集中式 `cancelDrag()`/`cleanup()` 與損毀 `localStorage` 欄位淨化）。
+  - 既有套件全數重跑通過：differential 60 局、properties 10 殘局＋200 局、mutation 12/12、record-share 12 組合、`verify.mjs` 16/16、`stability-lint` 0 error / 0 warn。
+  - `[KNOWN_BUGS_CANDIDATE]` [殘局／題庫變體規則套用時機錯位] 載入殘局或匯入牌譜後才覆寫 `state.rules`（或讀檔還原題庫忽略 `saved.rules` 變體開關），會導致 `initialSnapshot`、起始分數與存檔脫鉤並在重整時重放失敗 -> 變體開關與對應起始分數必須在 `initRoundFromState`／存檔重放與 `parseRecord` 推演開始前完成套用。
 - **待實機驗收**：iOS Safari / Android Chrome 真機觸控拖曳手感、手機 10 列實際可讀性、主畫面安裝與更新隔離。
 
 ## 已知限制與下一步

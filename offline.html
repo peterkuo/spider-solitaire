@@ -2708,7 +2708,7 @@ const RELEASE = 'v001';
 
   // Check if slice columns[col][startIdx..end] is a face-up same-suit descending consecutive run
   function isMovableRun(col, startIdx) {
-    if (!col || startIdx < 0 || startIdx >= col.length) return false;
+    if (!col || !Number.isInteger(startIdx) || startIdx < 0 || startIdx >= col.length) return false;
     if (!col[startIdx].faceUp) return false;
     const baseSuit = suitOf(col[startIdx].cardId);
     for (let i = startIdx + 1; i < col.length; i++) {
@@ -2737,6 +2737,7 @@ const RELEASE = 'v001';
 
   function canDropOn(state, fromCol, startIdx, toCol) {
     if (state.won) return false;
+    if (!Number.isInteger(fromCol) || !Number.isInteger(toCol) || !Number.isInteger(startIdx)) return false;
     if (fromCol === toCol || fromCol < 0 || fromCol >= NUM_COLS || toCol < 0 || toCol >= NUM_COLS) return false;
     const origin = state.columns[fromCol];
     if (!isMovableRun(origin, startIdx)) return false;
@@ -2796,7 +2797,8 @@ const RELEASE = 'v001';
   }
 
   function applyMoveInPlace(state, move) {
-    if (!move || state.won) return { ok: false, reason: 'won' };
+    if (!move) return { ok: false, reason: 'unknownMove' };
+    if (state.won) return { ok: false, reason: 'won' };
     const prevScore = state.score;
     const prevMoves = state.moves;
 
@@ -3388,6 +3390,7 @@ const RELEASE = 'v001';
         // Preserve puzzle's suit count so conservation always holds, apply compatible toggles
         cur.rules.allowEmptyDeal = rules.allowEmptyDeal;
         cur.rules.scoring = rules.scoring;
+        if (cur.rules.scoring === 'moves') cur.score = 0;
       } else {
         cur = dealGame(seed, rules, dailyKey ? { dailyKey } : undefined);
       }
@@ -3542,7 +3545,7 @@ const RELEASE = 'v001';
     return {
       rules: { ...state.rules },
       columns,
-      dealsLeft: state.stock ? state.stock.length : 0,
+      dealsLeft: state.stockCount ?? (state.stock ? state.stock.length : 0),
       completedCount: state.completed ? state.completed.length : 0,
       moves: state.moves || 0,
       won: Boolean(state.won)
@@ -4236,6 +4239,8 @@ const RELEASE = 'v001';
     rules: { ...Core.DEFAULT_RULES }
   }, storageRead(PREF_KEY, {}));
   prefs.rules = Core.normalizeRules(prefs.rules);
+  const rawInitLevel = Number(prefs.level);
+  prefs.level = Number.isInteger(rawInitLevel) && rawInitLevel >= 1 && rawInitLevel <= 6 ? rawInitLevel : 6;
 
   const statsMap = storageRead(STATS_KEY, { schemaVersion: SCHEMA_VERSION, buckets: {} });
   if (!statsMap.buckets || typeof statsMap.buckets !== 'object') statsMap.buckets = {};
@@ -4247,6 +4252,7 @@ const RELEASE = 'v001';
   let histIndex = 0;      // number of applied moves (0..moveTokens.length)
   let visitedKeys = new Set();
   let countedWin = false;
+  let countedPlay = false;
   let elapsedSec = 0;
   let timerHandle = null;
   let selectedRun = null; // { col, startIdx }
@@ -4381,8 +4387,15 @@ const RELEASE = 'v001';
 
   function bucketOf(rules) {
     const k = Core.statsBucketKey(rules);
-    if (!statsMap.buckets[k]) {
+    const raw = statsMap.buckets[k];
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
       statsMap.buckets[k] = { played: 0, wins: 0, bestScore: null, bestMoves: null, bestTime: null };
+    } else {
+      raw.played = Number.isInteger(raw.played) && raw.played >= 0 ? raw.played : 0;
+      raw.wins = Number.isInteger(raw.wins) && raw.wins >= 0 ? Math.min(raw.wins, raw.played) : 0;
+      raw.bestScore = typeof raw.bestScore === 'number' && Number.isFinite(raw.bestScore) ? raw.bestScore : null;
+      raw.bestMoves = Number.isInteger(raw.bestMoves) && raw.bestMoves >= 0 ? raw.bestMoves : null;
+      raw.bestTime = typeof raw.bestTime === 'number' && Number.isFinite(raw.bestTime) && raw.bestTime >= 0 ? Math.floor(raw.bestTime) : null;
     }
     return statsMap.buckets[k];
   }
@@ -4397,7 +4410,8 @@ const RELEASE = 'v001';
       puzzleId: state.puzzleId || null,
       tokens: moveTokens.slice(0, histIndex),
       elapsedSec,
-      countedWin
+      countedWin,
+      countedPlay
     });
   }
 
@@ -4423,7 +4437,25 @@ const RELEASE = 'v001';
     }, 1000);
   }
 
+  function cancelDrag() {
+    if (!dragCtx) return;
+    dragCtx = null;
+    const ghost = $('dragGhost');
+    if (ghost) { ghost.hidden = true; ghost.replaceChildren(); }
+    clearDropHighlights();
+    for (const el of document.querySelectorAll('.is-dragging')) el.classList.remove('is-dragging');
+  }
+
+  function cleanup() {
+    clearInterval(timerHandle);
+    timerHandle = null;
+    clearTimeout(toastTimer);
+    toastTimer = null;
+    cancelDrag();
+  }
+
   function initRoundFromState(newState, opts) {
+    cancelDrag();
     state = Core.cloneState(newState);
     initialSnapshot = Core.cloneState(newState);
     moveTokens = [];
@@ -4433,10 +4465,12 @@ const RELEASE = 'v001';
     hintTarget = null;
     lastEval = null;
     countedWin = false;
+    countedPlay = false;
     elapsedSec = 0;
     if (!state.puzzleId && !opts?.skipCount) {
       const b = bucketOf(state.rules);
       b.played += 1;
+      countedPlay = true;
       storageWrite(STATS_KEY, statsMap);
     }
     rebuildVisited();
@@ -4509,7 +4543,7 @@ const RELEASE = 'v001';
       countedWin = true;
       if (state.puzzleId) {
         showToast(t('puzzleSolvedToast'));
-      } else {
+      } else if (countedPlay) {
         const b = bucketOf(state.rules);
         b.wins += 1;
         if (state.rules.scoring === 'standard') {
@@ -4530,6 +4564,7 @@ const RELEASE = 'v001';
 
   function undoStep() {
     if (!state || histIndex <= 0) return false;
+    cancelDrag();
     const delta = undoDeltas[histIndex - 1];
     Core.undoDeltaInPlace(state, delta);
     histIndex -= 1;
@@ -4545,6 +4580,7 @@ const RELEASE = 'v001';
 
   function forwardStep() {
     if (!state || histIndex >= moveTokens.length) return false;
+    cancelDrag();
     const mv = Core.parseMove(moveTokens[histIndex]);
     const res = Core.applyMoveInPlace(state, mv);
     if (!res.ok) return false;
@@ -4561,6 +4597,7 @@ const RELEASE = 'v001';
   }
 
   function jumpToStep(targetStep) {
+    cancelDrag();
     const step = Math.max(0, Math.min(moveTokens.length, targetStep));
     while (histIndex > step) {
       Core.undoDeltaInPlace(state, undoDeltas[histIndex - 1]);
@@ -5191,11 +5228,15 @@ const RELEASE = 'v001';
 
     if (params.has('puzzle')) {
       const pid = params.get('puzzle');
-      if (loadPuzzleById(pid)) {
-        state.rules.allowEmptyDeal = ruleObj.allowEmptyDeal;
-        state.rules.scoring = ruleObj.scoring;
-        renderAll();
+      try {
+        const st = Core.loadPuzzle(pid);
+        st.rules.allowEmptyDeal = ruleObj.allowEmptyDeal;
+        st.rules.scoring = ruleObj.scoring;
+        if (st.rules.scoring === 'moves') st.score = 0;
+        initRoundFromState(st, { skipCount: true });
         return true;
+      } catch (err) {
+        showToast(err.message);
       }
     }
     if (params.has('daily')) {
@@ -5222,8 +5263,15 @@ const RELEASE = 'v001';
     if (!saved || saved.schemaVersion !== SCHEMA_VERSION) return false;
     try {
       let cur;
-      if (saved.puzzleId) cur = Core.loadPuzzle(saved.puzzleId);
-      else cur = Core.dealGame(saved.seed || 1, saved.rules || prefs.rules, saved.dailyKey ? { dailyKey: saved.dailyKey } : undefined);
+      if (saved.puzzleId) {
+        cur = Core.loadPuzzle(saved.puzzleId);
+        const savedRules = Core.normalizeRules(saved.rules);
+        cur.rules.allowEmptyDeal = savedRules.allowEmptyDeal;
+        cur.rules.scoring = savedRules.scoring;
+        if (cur.rules.scoring === 'moves') cur.score = 0;
+      } else {
+        cur = Core.dealGame(saved.seed || 1, saved.rules || prefs.rules, saved.dailyKey ? { dailyKey: saved.dailyKey } : undefined);
+      }
       const initCopy = Core.cloneState(cur);
       const deltas = [];
       const toks = Array.isArray(saved.tokens) ? saved.tokens : [];
@@ -5239,8 +5287,10 @@ const RELEASE = 'v001';
       moveTokens = toks.slice();
       undoDeltas = deltas;
       histIndex = toks.length;
-      elapsedSec = Number(saved.elapsedSec) || 0;
+      elapsedSec = (typeof saved.elapsedSec === 'number' && Number.isFinite(saved.elapsedSec) && saved.elapsedSec >= 0)
+        ? Math.floor(saved.elapsedSec) : 0;
       countedWin = Boolean(saved.countedWin);
+      countedPlay = typeof saved.countedPlay === 'boolean' ? saved.countedPlay : !cur.puzzleId;
       rebuildVisited();
       startTimer();
       return true;
@@ -5256,7 +5306,8 @@ const RELEASE = 'v001';
       applyLocale();
     });
     $('levelSelect').addEventListener('change', ev => {
-      prefs.level = Number(ev.target.value) || 6;
+      const lv = Number(ev.target.value);
+      prefs.level = Number.isInteger(lv) && lv >= 1 && lv <= 6 ? lv : 6;
       storageWrite(PREF_KEY, prefs);
       if (prefs.evalOn) runEval();
       renderAll();
@@ -5375,17 +5426,25 @@ const RELEASE = 'v001';
         initState = Core.loadPuzzle(parsed.puzzleId);
         initState.rules.allowEmptyDeal = parsed.rules.allowEmptyDeal;
         initState.rules.scoring = parsed.rules.scoring;
+        if (initState.rules.scoring === 'moves') initState.score = 0;
       } else {
         initState = Core.dealGame(parsed.seed, parsed.rules, parsed.dailyKey ? { dailyKey: parsed.dailyKey } : undefined);
       }
+      cancelDrag();
       state = parsed.state;
       initialSnapshot = initState;
       moveTokens = parsed.moveTokens.slice();
       undoDeltas = parsed.deltas.slice();
       histIndex = moveTokens.length;
       countedWin = Boolean(state.won);
+      countedPlay = false;
+      selectedRun = null;
+      hintTarget = null;
+      elapsedSec = 0;
       rebuildVisited();
       saveGame();
+      if (prefs.evalOn) runEval();
+      else lastEval = null;
       renderAll();
       $('ioStatus').textContent = t('ioLoaded', { n: histIndex });
       showToast(t('ioLoaded', { n: histIndex }));
@@ -5459,6 +5518,8 @@ const RELEASE = 'v001';
 
   window.addEventListener('error', ev => showFatal(ev.message));
   window.addEventListener('unhandledrejection', ev => showFatal(ev.reason?.message || ev.reason));
+  window.addEventListener('pagehide', cleanup);
+  window.addEventListener('pageshow', () => { if (state && !timerHandle) startTimer(); });
 
   // Public diagnostic hooks (used by E2E and installed-mode update guard)
   window.spiderCanRefresh = () => !state || state.moves === 0 || state.won;
@@ -5470,7 +5531,8 @@ const RELEASE = 'v001';
     loadPuzzle: pid => loadPuzzleById(pid),
     playMove: mv => executeMove(mv),
     undo: undoStep,
-    forward: forwardStep
+    forward: forwardStep,
+    cleanup
   };
 
   function boot() {

@@ -49,6 +49,8 @@
     rules: { ...Core.DEFAULT_RULES }
   }, storageRead(PREF_KEY, {}));
   prefs.rules = Core.normalizeRules(prefs.rules);
+  const rawInitLevel = Number(prefs.level);
+  prefs.level = Number.isInteger(rawInitLevel) && rawInitLevel >= 1 && rawInitLevel <= 6 ? rawInitLevel : 6;
 
   const statsMap = storageRead(STATS_KEY, { schemaVersion: SCHEMA_VERSION, buckets: {} });
   if (!statsMap.buckets || typeof statsMap.buckets !== 'object') statsMap.buckets = {};
@@ -60,6 +62,7 @@
   let histIndex = 0;      // number of applied moves (0..moveTokens.length)
   let visitedKeys = new Set();
   let countedWin = false;
+  let countedPlay = false;
   let elapsedSec = 0;
   let timerHandle = null;
   let selectedRun = null; // { col, startIdx }
@@ -194,8 +197,15 @@
 
   function bucketOf(rules) {
     const k = Core.statsBucketKey(rules);
-    if (!statsMap.buckets[k]) {
+    const raw = statsMap.buckets[k];
+    if (!raw || typeof raw !== 'object' || Array.isArray(raw)) {
       statsMap.buckets[k] = { played: 0, wins: 0, bestScore: null, bestMoves: null, bestTime: null };
+    } else {
+      raw.played = Number.isInteger(raw.played) && raw.played >= 0 ? raw.played : 0;
+      raw.wins = Number.isInteger(raw.wins) && raw.wins >= 0 ? Math.min(raw.wins, raw.played) : 0;
+      raw.bestScore = typeof raw.bestScore === 'number' && Number.isFinite(raw.bestScore) ? raw.bestScore : null;
+      raw.bestMoves = Number.isInteger(raw.bestMoves) && raw.bestMoves >= 0 ? raw.bestMoves : null;
+      raw.bestTime = typeof raw.bestTime === 'number' && Number.isFinite(raw.bestTime) && raw.bestTime >= 0 ? Math.floor(raw.bestTime) : null;
     }
     return statsMap.buckets[k];
   }
@@ -210,7 +220,8 @@
       puzzleId: state.puzzleId || null,
       tokens: moveTokens.slice(0, histIndex),
       elapsedSec,
-      countedWin
+      countedWin,
+      countedPlay
     });
   }
 
@@ -236,7 +247,25 @@
     }, 1000);
   }
 
+  function cancelDrag() {
+    if (!dragCtx) return;
+    dragCtx = null;
+    const ghost = $('dragGhost');
+    if (ghost) { ghost.hidden = true; ghost.replaceChildren(); }
+    clearDropHighlights();
+    for (const el of document.querySelectorAll('.is-dragging')) el.classList.remove('is-dragging');
+  }
+
+  function cleanup() {
+    clearInterval(timerHandle);
+    timerHandle = null;
+    clearTimeout(toastTimer);
+    toastTimer = null;
+    cancelDrag();
+  }
+
   function initRoundFromState(newState, opts) {
+    cancelDrag();
     state = Core.cloneState(newState);
     initialSnapshot = Core.cloneState(newState);
     moveTokens = [];
@@ -246,10 +275,12 @@
     hintTarget = null;
     lastEval = null;
     countedWin = false;
+    countedPlay = false;
     elapsedSec = 0;
     if (!state.puzzleId && !opts?.skipCount) {
       const b = bucketOf(state.rules);
       b.played += 1;
+      countedPlay = true;
       storageWrite(STATS_KEY, statsMap);
     }
     rebuildVisited();
@@ -322,7 +353,7 @@
       countedWin = true;
       if (state.puzzleId) {
         showToast(t('puzzleSolvedToast'));
-      } else {
+      } else if (countedPlay) {
         const b = bucketOf(state.rules);
         b.wins += 1;
         if (state.rules.scoring === 'standard') {
@@ -343,6 +374,7 @@
 
   function undoStep() {
     if (!state || histIndex <= 0) return false;
+    cancelDrag();
     const delta = undoDeltas[histIndex - 1];
     Core.undoDeltaInPlace(state, delta);
     histIndex -= 1;
@@ -358,6 +390,7 @@
 
   function forwardStep() {
     if (!state || histIndex >= moveTokens.length) return false;
+    cancelDrag();
     const mv = Core.parseMove(moveTokens[histIndex]);
     const res = Core.applyMoveInPlace(state, mv);
     if (!res.ok) return false;
@@ -374,6 +407,7 @@
   }
 
   function jumpToStep(targetStep) {
+    cancelDrag();
     const step = Math.max(0, Math.min(moveTokens.length, targetStep));
     while (histIndex > step) {
       Core.undoDeltaInPlace(state, undoDeltas[histIndex - 1]);
@@ -1004,11 +1038,15 @@
 
     if (params.has('puzzle')) {
       const pid = params.get('puzzle');
-      if (loadPuzzleById(pid)) {
-        state.rules.allowEmptyDeal = ruleObj.allowEmptyDeal;
-        state.rules.scoring = ruleObj.scoring;
-        renderAll();
+      try {
+        const st = Core.loadPuzzle(pid);
+        st.rules.allowEmptyDeal = ruleObj.allowEmptyDeal;
+        st.rules.scoring = ruleObj.scoring;
+        if (st.rules.scoring === 'moves') st.score = 0;
+        initRoundFromState(st, { skipCount: true });
         return true;
+      } catch (err) {
+        showToast(err.message);
       }
     }
     if (params.has('daily')) {
@@ -1035,8 +1073,15 @@
     if (!saved || saved.schemaVersion !== SCHEMA_VERSION) return false;
     try {
       let cur;
-      if (saved.puzzleId) cur = Core.loadPuzzle(saved.puzzleId);
-      else cur = Core.dealGame(saved.seed || 1, saved.rules || prefs.rules, saved.dailyKey ? { dailyKey: saved.dailyKey } : undefined);
+      if (saved.puzzleId) {
+        cur = Core.loadPuzzle(saved.puzzleId);
+        const savedRules = Core.normalizeRules(saved.rules);
+        cur.rules.allowEmptyDeal = savedRules.allowEmptyDeal;
+        cur.rules.scoring = savedRules.scoring;
+        if (cur.rules.scoring === 'moves') cur.score = 0;
+      } else {
+        cur = Core.dealGame(saved.seed || 1, saved.rules || prefs.rules, saved.dailyKey ? { dailyKey: saved.dailyKey } : undefined);
+      }
       const initCopy = Core.cloneState(cur);
       const deltas = [];
       const toks = Array.isArray(saved.tokens) ? saved.tokens : [];
@@ -1052,8 +1097,10 @@
       moveTokens = toks.slice();
       undoDeltas = deltas;
       histIndex = toks.length;
-      elapsedSec = Number(saved.elapsedSec) || 0;
+      elapsedSec = (typeof saved.elapsedSec === 'number' && Number.isFinite(saved.elapsedSec) && saved.elapsedSec >= 0)
+        ? Math.floor(saved.elapsedSec) : 0;
       countedWin = Boolean(saved.countedWin);
+      countedPlay = typeof saved.countedPlay === 'boolean' ? saved.countedPlay : !cur.puzzleId;
       rebuildVisited();
       startTimer();
       return true;
@@ -1069,7 +1116,8 @@
       applyLocale();
     });
     $('levelSelect').addEventListener('change', ev => {
-      prefs.level = Number(ev.target.value) || 6;
+      const lv = Number(ev.target.value);
+      prefs.level = Number.isInteger(lv) && lv >= 1 && lv <= 6 ? lv : 6;
       storageWrite(PREF_KEY, prefs);
       if (prefs.evalOn) runEval();
       renderAll();
@@ -1188,17 +1236,25 @@
         initState = Core.loadPuzzle(parsed.puzzleId);
         initState.rules.allowEmptyDeal = parsed.rules.allowEmptyDeal;
         initState.rules.scoring = parsed.rules.scoring;
+        if (initState.rules.scoring === 'moves') initState.score = 0;
       } else {
         initState = Core.dealGame(parsed.seed, parsed.rules, parsed.dailyKey ? { dailyKey: parsed.dailyKey } : undefined);
       }
+      cancelDrag();
       state = parsed.state;
       initialSnapshot = initState;
       moveTokens = parsed.moveTokens.slice();
       undoDeltas = parsed.deltas.slice();
       histIndex = moveTokens.length;
       countedWin = Boolean(state.won);
+      countedPlay = false;
+      selectedRun = null;
+      hintTarget = null;
+      elapsedSec = 0;
       rebuildVisited();
       saveGame();
+      if (prefs.evalOn) runEval();
+      else lastEval = null;
       renderAll();
       $('ioStatus').textContent = t('ioLoaded', { n: histIndex });
       showToast(t('ioLoaded', { n: histIndex }));
@@ -1272,6 +1328,8 @@
 
   window.addEventListener('error', ev => showFatal(ev.message));
   window.addEventListener('unhandledrejection', ev => showFatal(ev.reason?.message || ev.reason));
+  window.addEventListener('pagehide', cleanup);
+  window.addEventListener('pageshow', () => { if (state && !timerHandle) startTimer(); });
 
   // Public diagnostic hooks (used by E2E and installed-mode update guard)
   window.spiderCanRefresh = () => !state || state.moves === 0 || state.won;
@@ -1283,7 +1341,8 @@
     loadPuzzle: pid => loadPuzzleById(pid),
     playMove: mv => executeMove(mv),
     undo: undoStep,
-    forward: forwardStep
+    forward: forwardStep,
+    cleanup
   };
 
   function boot() {
