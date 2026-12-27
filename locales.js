@@ -109,6 +109,15 @@
     dealJumpLabel: 'Deal Number (Seed)',
     dealJumpBtn: 'Go',
     appearance: 'Appearance',
+    languageLabel: 'Language',
+    shellTheme: 'Background & panel eye-care tint',
+    shellWarm: 'Warm Cream',
+    shellParchment: 'Soft Parchment',
+    shellMoss: 'Forest Mist',
+    shellStone: 'Stone Gray',
+    shellPineDark: 'Pine Ink',
+    shellWalnut: 'Walnut Dark',
+    shellCustom: 'Custom color',
     feltTheme: 'Table felt',
     feltPine: 'Pine Green',
     feltLinen: 'Warm Linen',
@@ -256,6 +265,15 @@
     dealJumpLabel: '牌局編號（種子碼）',
     dealJumpBtn: '開局',
     appearance: '外觀與護眼',
+    languageLabel: '語言',
+    shellTheme: '背景與功能區護眼配色',
+    shellWarm: '暖米白',
+    shellParchment: '柔暖羊皮紙',
+    shellMoss: '森霧淺綠',
+    shellStone: '霧石淺灰',
+    shellPineDark: '松林深墨',
+    shellWalnut: '胡桃暗木',
+    shellCustom: '自訂色票',
     feltTheme: '牌桌絨布',
     feltPine: '深松綠絨布',
     feltLinen: '暖麻米',
@@ -401,6 +419,15 @@
     dealJumpLabel: '牌局编号（种子码）',
     dealJumpBtn: '开局',
     appearance: '外观与护眼',
+    languageLabel: '语言',
+    shellTheme: '背景与功能区护眼配色',
+    shellWarm: '暖米白',
+    shellParchment: '柔暖羊皮纸',
+    shellMoss: '森雾浅绿',
+    shellStone: '雾石浅灰',
+    shellPineDark: '松林深墨',
+    shellWalnut: '胡桃暗木',
+    shellCustom: '自定义色板',
     feltTheme: '牌桌绒布',
     feltPine: '深松绿绒布',
     feltLinen: '暖麻米',
@@ -478,6 +505,7 @@
     'zh-TW': zhTW,
     'zh-CN': zhCN,
     ja: makeLocale({
+      languageLabel: '言語', shellTheme: '背景・パネルの目に優しい配色', shellWarm: 'ウォームクリーム', shellParchment: 'ソフトパーチメント', shellMoss: 'フォレストミスト', shellStone: 'ストーングレー', shellPineDark: 'パインインク', shellWalnut: 'ウォールナット暗木', shellCustom: 'カスタム色',
       appTitle: 'スパイダーソリティア', autoLang: '自動検出', help: 'ヘルプ', share: '共有', cancel: 'キャンセル',
       copy: 'コピー', copyLink: 'リンクをコピー', scoreLabel: 'スコア', movesLabel: '手数', setsLabel: '組', timeLabel: '時間',
       dealBtn: '10枚配る', undo: '↶ 戻す', forward: '↷ 進む', evalBtn: '◎ 評価', evalHintBtn: 'ヒント', newRound: '↺ 新規', modeMenu: '☰ モード',
@@ -487,6 +515,7 @@
       fixedVersion: 'オフライン HTML 固定版：オンラインでも自動更新されません。', moreApps: 'TaiOne の他のアプリを見る ↗'
     }),
     ko: makeLocale({
+      languageLabel: '언어', shellTheme: '배경 및 패널 눈 보호 색상', shellWarm: '웜 크림', shellParchment: '소프트 양피지', shellMoss: '포레스트 미스트', shellStone: '스톤 그레이', shellPineDark: '파인 잉크', shellWalnut: '월넛 다크', shellCustom: '사용자 지정 색상',
       appTitle: '스파이더 솔리테어', autoLang: '자동 감지', help: '도움말', share: '공유', cancel: '취소',
       copy: '복사', copyLink: '링크 복사', scoreLabel: '점수', movesLabel: '이동', setsLabel: '세트', timeLabel: '시간',
       dealBtn: '10장 배분', undo: '↶ 무르기', forward: '↷ 앞으로', evalBtn: '◎ 평가', evalHintBtn: '힌트', newRound: '↺ 새 게임', modeMenu: '☰ 모드',
@@ -496,6 +525,7 @@
       fixedVersion: '오프라인 HTML 고정 버전: 온라인에서도 자동 업데이트되지 않습니다.', moreApps: 'TaiOne의 다른 앱 보기 ↗'
     }),
     es: makeLocale({
+      languageLabel: 'Idioma', shellTheme: 'Tono suave para fondo y paneles', shellWarm: 'Crema cálido', shellParchment: 'Pergamino suave', shellMoss: 'Niebla bosque', shellStone: 'Gris piedra', shellPineDark: 'Tinta pino', shellWalnut: 'Nogal oscuro', shellCustom: 'Color personalizado',
       appTitle: 'Solitario Spider', autoLang: 'Automático', help: 'Ayuda', share: 'Compartir', cancel: 'Cancelar',
       copy: 'Copiar', copyLink: 'Copiar enlace', scoreLabel: 'Puntos', movesLabel: 'Movs', setsLabel: 'Sets', timeLabel: 'Tiempo',
       dealBtn: 'Repartir 10', undo: '↶ Deshacer', forward: '↷ Avanzar', evalBtn: '◎ Eval', evalHintBtn: 'Pista', newRound: '↺ Nueva', modeMenu: '☰ Modo',
@@ -505,6 +535,7 @@
       fixedVersion: 'Copia HTML fija: esta versión no se actualiza automáticamente.', moreApps: 'Explorar otras apps de TaiOne ↗'
     }),
     pt: makeLocale({
+      languageLabel: 'Idioma', shellTheme: 'Tom confortável de fundo e painéis', shellWarm: 'Creme quente', shellParchment: 'Pergaminho suave', shellMoss: 'Névoa floresta', shellStone: 'Cinza pedra', shellPineDark: 'Tinta pinho', shellWalnut: 'Nogueira escura', shellCustom: 'Cor personalizada',
       appTitle: 'Paciência Spider', autoLang: 'Automático', help: 'Ajuda', share: 'Compartilhar', cancel: 'Cancelar',
       copy: 'Copiar', copyLink: 'Copiar link', scoreLabel: 'Pontos', movesLabel: 'Jogadas', setsLabel: 'Séries', timeLabel: 'Tempo',
       dealBtn: 'Dar 10', undo: '↶ Desfazer', forward: '↷ Avançar', evalBtn: '◎ Eval', evalHintBtn: 'Dica', newRound: '↺ Nova', modeMenu: '☰ Modo',
@@ -514,6 +545,7 @@
       fixedVersion: 'Cópia HTML fixa: não é atualizada automaticamente.', moreApps: 'Ver outros apps de TaiOne ↗'
     }),
     fr: makeLocale({
+      languageLabel: 'Langue', shellTheme: 'Teinte douce fond et panneaux', shellWarm: 'Crème chaude', shellParchment: 'Parchemin doux', shellMoss: 'Brume forêt', shellStone: 'Gris pierre', shellPineDark: 'Encre pin', shellWalnut: 'Noyer sombre', shellCustom: 'Couleur personnalisée',
       appTitle: 'Spider Solitaire Classique', autoLang: 'Auto', help: 'Aide', share: 'Partager', cancel: 'Annuler',
       copy: 'Copier', copyLink: 'Copier le lien', scoreLabel: 'Score', movesLabel: 'Coups', setsLabel: 'Séries', timeLabel: 'Temps',
       dealBtn: 'Donner 10', undo: '↶ Annuler', forward: '↷ Avancer', evalBtn: '◎ Éval', evalHintBtn: 'Indice', newRound: '↺ Nouvelle', modeMenu: '☰ Mode',
@@ -523,6 +555,7 @@
       fixedVersion: 'Copie HTML autonome fixe : aucune mise à jour automatique.', moreApps: 'Découvrir les autres apps de TaiOne ↗'
     }),
     de: makeLocale({
+      languageLabel: 'Sprache', shellTheme: 'Augenschonender Hintergrund & Panels', shellWarm: 'Warmcreme', shellParchment: 'Sanftes Pergament', shellMoss: 'Waldnebel', shellStone: 'Steingrau', shellPineDark: 'Kieferntinte', shellWalnut: 'Dunkelwalnuss', shellCustom: 'Eigene Farbe',
       appTitle: 'Spider Solitär', autoLang: 'Automatisch', help: 'Hilfe', share: 'Teilen', cancel: 'Abbrechen',
       copy: 'Kopieren', copyLink: 'Link kopieren', scoreLabel: 'Punkte', movesLabel: 'Züge', setsLabel: 'Sätze', timeLabel: 'Zeit',
       dealBtn: '10 geben', undo: '↶ Zurück', forward: '↷ Vorwärts', evalBtn: '◎ Analyse', evalHintBtn: 'Tipp', newRound: '↺ Neu', modeMenu: '☰ Modus',
@@ -532,6 +565,7 @@
       fixedVersion: 'Feste Offline-HTML-Version: wird nicht automatisch aktualisiert.', moreApps: 'Weitere Apps von TaiOne ansehen ↗'
     }),
     it: makeLocale({
+      languageLabel: 'Lingua', shellTheme: 'Tinta riposante sfondo e pannelli', shellWarm: 'Crema caldo', shellParchment: 'Pergamena morbida', shellMoss: 'Nebbia bosco', shellStone: 'Grigio pietra', shellPineDark: 'Inchiostro pino', shellWalnut: 'Noce scuro', shellCustom: 'Colore personalizzato',
       appTitle: 'Solitario Spider', autoLang: 'Automatico', help: 'Aiuto', share: 'Condividi', cancel: 'Annulla',
       copy: 'Copia', copyLink: 'Copia link', scoreLabel: 'Punti', movesLabel: 'Mosse', setsLabel: 'Serie', timeLabel: 'Tempo',
       dealBtn: 'Dai 10', undo: '↶ Annulla', forward: '↷ Avanti', evalBtn: '◎ Eval', evalHintBtn: 'Suggerimento', newRound: '↺ Nuova', modeMenu: '☰ Modalità',
@@ -541,6 +575,7 @@
       fixedVersion: 'Copia HTML fissa: non si aggiorna automaticamente.', moreApps: 'Scopri altre app di TaiOne ↗'
     }),
     ru: makeLocale({
+      languageLabel: 'Язык', shellTheme: 'Мягкая палитра фона и панелей', shellWarm: 'Тёплый крем', shellParchment: 'Мягкий пергамент', shellMoss: 'Лесной туман', shellStone: 'Каменно-серый', shellPineDark: 'Хвойная тьма', shellWalnut: 'Тёмный орех', shellCustom: 'Свой цвет',
       appTitle: 'Паук Пасьянс', autoLang: 'Авто', help: 'Справка', share: 'Поделиться', cancel: 'Отмена',
       copy: 'Копировать', copyLink: 'Копировать ссылку', scoreLabel: 'Очки', movesLabel: 'Ходы', setsLabel: 'Наборы', timeLabel: 'Время',
       dealBtn: 'Раздать 10', undo: '↶ Назад', forward: '↷ Вперёд', evalBtn: '◎ Оценка', evalHintBtn: 'Подсказка', newRound: '↺ Новая', modeMenu: '☰ Режим',
@@ -550,6 +585,7 @@
       fixedVersion: 'Фиксированная офлайн-копия HTML: не обновляется автоматически.', moreApps: 'Другие приложения TaiOne ↗'
     }),
     tr: makeLocale({
+      languageLabel: 'Dil', shellTheme: 'Göz dostu arka plan ve panel tonu', shellWarm: 'Sıcak Krem', shellParchment: 'Yumuşak Parşömen', shellMoss: 'Orman Sisi', shellStone: 'Taş Grisi', shellPineDark: 'Çam Mürekkebi', shellWalnut: 'Koyu Ceviz', shellCustom: 'Özel renk',
       appTitle: 'Spider Solitaire Klasik', autoLang: 'Otomatik', help: 'Yardım', share: 'Paylaş', cancel: 'İptal',
       copy: 'Kopyala', copyLink: 'Bağlantıyı kopyala', scoreLabel: 'Puan', movesLabel: 'Hamle', setsLabel: 'Set', timeLabel: 'Süre',
       dealBtn: '10 dağıt', undo: '↶ Geri al', forward: '↷ İleri', evalBtn: '◎ Analiz', evalHintBtn: 'İpucu', newRound: '↺ Yeni', modeMenu: '☰ Mod',
@@ -559,6 +595,7 @@
       fixedVersion: 'Sabit çevrimdışı HTML kopyası: otomatik güncellenmez.', moreApps: 'TaiOne’ın diğer uygulamaları ↗'
     }),
     ar: makeLocale({
+      languageLabel: 'اللغة', shellTheme: 'تدرج مريح للخلفية واللوحات', shellWarm: 'كريمي دافئ', shellParchment: 'رق ناعم', shellMoss: 'ضباب الغابة', shellStone: 'رمادي حجري', shellPineDark: 'حبر الصنوبر', shellWalnut: 'جوز داكن', shellCustom: 'لون مخصص',
       appTitle: 'سوليتير العنكبوت', autoLang: 'تلقائي', help: 'مساعدة', share: 'مشاركة', cancel: 'إلغاء',
       copy: 'نسخ', copyLink: 'نسخ الرابط', scoreLabel: 'النقاط', movesLabel: 'الحركات', setsLabel: 'المجموعات', timeLabel: 'الوقت',
       dealBtn: 'توزيع 10', undo: '↶ تراجع', forward: '↷ تقدم', evalBtn: '◎ تقييم', evalHintBtn: 'تلميح', newRound: '↺ جديدة', modeMenu: '☰ الوضع',
@@ -568,6 +605,7 @@
       fixedVersion: 'نسخة HTML ثابتة دون اتصال: لا يتم تحديثها تلقائيًا.', moreApps: 'استكشف تطبيقات TaiOne الأخرى ↗'
     }),
     hi: makeLocale({
+      languageLabel: 'भाषा', shellTheme: 'आँखों के लिए आरामदेह पृष्ठभूमि रंग', shellWarm: 'वॉर्म क्रीम', shellParchment: 'सॉफ़्ट पार्चमेंट', shellMoss: 'फ़ॉरेस्ट मिस्ट', shellStone: 'स्टोन ग्रे', shellPineDark: 'पाइन इंक', shellWalnut: 'डार्क वॉलनट', shellCustom: 'कस्टम रंग',
       appTitle: 'स्पाइडर सॉलिटेयर', autoLang: 'स्वतः चुनें', help: 'सहायता', share: 'शेयर', cancel: 'रद्द करें',
       copy: 'कॉपी', copyLink: 'लिंक कॉपी करें', scoreLabel: 'स्कोर', movesLabel: 'चालें', setsLabel: 'सेट', timeLabel: 'समय',
       dealBtn: '10 पत्ते दें', undo: '↶ पूर्ववत', forward: '↷ आगे', evalBtn: '◎ आकलन', evalHintBtn: 'संकेत', newRound: '↺ नया', modeMenu: '☰ मोड',
@@ -577,6 +615,7 @@
       fixedVersion: 'स्थिर ऑफ़लाइन HTML प्रति: यह अपने आप अपडेट नहीं होती।', moreApps: 'TaiOne के अन्य ऐप देखें ↗'
     }),
     bn: makeLocale({
+      languageLabel: 'ভাষা', shellTheme: 'চোখ-আরামদায়ক পটভূমি ও প্যানেল রং', shellWarm: 'ওয়ার্ম ক্রিম', shellParchment: 'সফট পার্চমেন্ট', shellMoss: 'ফরেস্ট মিস্ট', shellStone: 'স্টোন গ্রে', shellPineDark: 'পাইন ইঙ্ক', shellWalnut: 'ডার্ক ওয়ালনাট', shellCustom: 'কাস্টম রং',
       appTitle: 'স্পাইডার সলিটায়ার', autoLang: 'স্বয়ংক্রিয়', help: 'সাহায্য', share: 'শেয়ার', cancel: 'বাতিল',
       copy: 'কপি', copyLink: 'লিঙ্ক কপি', scoreLabel: 'স্কোর', movesLabel: 'চাল', setsLabel: 'সেট', timeLabel: 'সময়',
       dealBtn: '১০টি দিন', undo: '↶ পূর্বাবস্থা', forward: '↷ এগিয়ে', evalBtn: '◎ মূল্যায়ন', evalHintBtn: 'ইঙ্গিত', newRound: '↺ নতুন', modeMenu: '☰ মোড',
@@ -586,6 +625,7 @@
       fixedVersion: 'স্থির অফলাইন HTML কপি: এটি স্বয়ংক্রিয়ভাবে আপডেট হয় না।', moreApps: 'TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗'
     }),
     id: makeLocale({
+      languageLabel: 'Bahasa', shellTheme: 'Warna latar & panel ramah mata', shellWarm: 'Krem Hangat', shellParchment: 'Perkamen Lembut', shellMoss: 'Kabut Hutan', shellStone: 'Abu Batu', shellPineDark: 'Tinta Pinus', shellWalnut: 'Kenari Gelap', shellCustom: 'Warna kustom',
       appTitle: 'Spider Solitaire Klasik', autoLang: 'Deteksi otomatis', help: 'Bantuan', share: 'Bagikan', cancel: 'Batal',
       copy: 'Salin', copyLink: 'Salin tautan', scoreLabel: 'Skor', movesLabel: 'Langkah', setsLabel: 'Set', timeLabel: 'Waktu',
       dealBtn: 'Bagikan 10', undo: '↶ Urungkan', forward: '↷ Maju', evalBtn: '◎ Eval', evalHintBtn: 'Petunjuk', newRound: '↺ Baru', modeMenu: '☰ Mode',
@@ -595,6 +635,7 @@
       fixedVersion: 'Salinan HTML luring tetap: tidak diperbarui otomatis.', moreApps: 'Jelajahi aplikasi TaiOne lainnya ↗'
     }),
     vi: makeLocale({
+      languageLabel: 'Ngôn ngữ', shellTheme: 'Tông màu dịu mắt nền & bảng điều khiển', shellWarm: 'Kem ấm', shellParchment: 'Giấy da dịu', shellMoss: 'Sương rừng', shellStone: 'Xám đá', shellPineDark: 'Mực thông', shellWalnut: 'Óc chó tối', shellCustom: 'Màu tùy chỉnh',
       appTitle: 'Xếp bài Nhện', autoLang: 'Tự động', help: 'Trợ giúp', share: 'Chia sẻ', cancel: 'Hủy',
       copy: 'Sao chép', copyLink: 'Sao chép liên kết', scoreLabel: 'Điểm', movesLabel: 'Nước', setsLabel: 'Bộ', timeLabel: 'Thời gian',
       dealBtn: 'Chia 10', undo: '↶ Hoàn tác', forward: '↷ Đi tiếp', evalBtn: '◎ Đánh giá', evalHintBtn: 'Gợi ý', newRound: '↺ Ván mới', modeMenu: '☰ Chế độ',
@@ -604,6 +645,7 @@
       fixedVersion: 'Bản HTML ngoại tuyến cố định: không tự cập nhật.', moreApps: 'Khám phá ứng dụng khác của TaiOne ↗'
     }),
     th: makeLocale({
+      languageLabel: 'ภาษา', shellTheme: 'โทนสีพื้นหลังและแผงถนอมสายตา', shellWarm: 'ครีมอุ่น', shellParchment: 'กระดาษไขนุ่ม', shellMoss: 'หมอกป่า', shellStone: 'เทาหิน', shellPineDark: 'หมึกสน', shellWalnut: 'วอลนัตเข้ม', shellCustom: 'สีกำหนดเอง',
       appTitle: 'สไปเดอร์โซลิแทร์', autoLang: 'อัตโนมัติ', help: 'ช่วยเหลือ', share: 'แชร์', cancel: 'ยกเลิก',
       copy: 'คัดลอก', copyLink: 'คัดลอกลิงก์', scoreLabel: 'คะแนน', movesLabel: 'ตา', setsLabel: 'ชุด', timeLabel: 'เวลา',
       dealBtn: 'แจก 10 ใบ', undo: '↶ ย้อนกลับ', forward: '↷ ไปข้างหน้า', evalBtn: '◎ ประเมิน', evalHintBtn: 'คำใบ้', newRound: '↺ เริ่มใหม่', modeMenu: '☰ โหมด',

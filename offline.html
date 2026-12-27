@@ -14,16 +14,27 @@
   <style>
 /* Spider Solitaire Classic — Muji Dual-Pane Desktop / 10-Column Full-Viewport 3-Tab Mobile */
 :root {
+  color-scheme: light;
   --bg: #f4f1e8;
   --surface: #fbf9f4;
   --surface-2: #ede8dc;
   --ink: #2c2a26;
-  --muted: #666158;
+  --muted: #5c554b;
   --accent: #38574a;
   --accent-ink: #fbf9f4;
   --danger: #b83227;
   --warn: #b56c18;
   --line: #d6cfc0;
+  --log-cur-bg: #e1ede6;
+  --eval-on-bg: #d8ebe0;
+  --eval-on-line: #9ec9ae;
+  --eval-on-ink: #1f4d35;
+  --eval-warn-bg: #fcebe9;
+  --eval-warn-ink: #8f2219;
+  --eval-ok-bg: #e1f2e7;
+  --eval-ok-ink: #1b5434;
+  --toast-bg: #2c2a26;
+  --toast-ink: #fbf9f4;
   --radius: 12px;
   --tap-min: 44px;
   --top-gap: 10px;
@@ -34,6 +45,45 @@
   --felt-chip: rgba(20, 36, 30, 0.58);
   --felt-border: rgba(246, 243, 235, 0.24);
   --slot-bg: rgba(15, 29, 23, 0.28);
+}
+
+/* R163 Poker green-felt calibrated eye-care shell themes */
+html[data-shell="parchment"] {
+  --bg: #ded8ca; --surface: #e7e1d4; --surface-2: #cfc7b6; --line: #b0a591;
+  --ink: #1a1814; --muted: #464036; --accent: #284a3b; --accent-ink: #f7f4ec;
+  --danger: #a8261c; --log-cur-bg: #cfdcd5;
+}
+html[data-shell="moss"] {
+  --bg: #d1ddd5; --surface: #dce6df; --surface-2: #bfcfc4; --line: #96ad9e;
+  --ink: #141f18; --muted: #364a3e; --accent: #214836; --accent-ink: #f4faf6;
+  --danger: #a8261c; --log-cur-bg: #c2d6c9;
+}
+html[data-shell="stone"] {
+  --bg: #d7dcd9; --surface: #e2e6e4; --surface-2: #c5ccc8; --line: #9ca6a0;
+  --ink: #161c19; --muted: #3f4944; --accent: #254a3c; --accent-ink: #f5f9f7;
+  --danger: #a8261c; --log-cur-bg: #cdd8d3;
+}
+html[data-theme-tone="dark"] {
+  color-scheme: dark;
+  --accent-ink: #102019;
+  --log-cur-bg: #244538;
+  --eval-on-bg: #244938;
+  --eval-on-line: #64ad87;
+  --eval-on-ink: #d7f2e3;
+  --eval-warn-bg: #4e2320;
+  --eval-warn-ink: #ffb3aa;
+  --eval-ok-bg: #214033;
+  --eval-ok-ink: #b9efd0;
+  --toast-bg: #edf4f0;
+  --toast-ink: #17211d;
+}
+html[data-shell="pineDark"] {
+  --bg: #17211d; --surface: #202d28; --surface-2: #2b3c35; --line: #425950;
+  --ink: #edf4f0; --muted: #b3c5bc; --accent: #83d4ad; --danger: #ff8a80;
+}
+html[data-shell="walnut"] {
+  --bg: #1e1b18; --surface: #282420; --surface-2: #37322c; --line: #524b42;
+  --ink: #f3ede3; --muted: #c3b9a9; --accent: #85d1a9; --danger: #ff8a80;
 }
 
 html[data-felt="linen"] {
@@ -79,7 +129,7 @@ html, body {
 button, select, input, textarea { font: inherit; color: inherit; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 #update[hidden] { display: none; }
-[hidden] { display: none !important; }
+@media screen { [hidden] { display: none !important; } }
 
 .app-shell {
   display: flex;
@@ -682,7 +732,7 @@ html[data-felt="linen"] .spider-col {
   border-radius: 4px;
 }
 .move-log li:hover { background: var(--surface-2); }
-.move-log li.current { background: #e1ede6; font-weight: 700; }
+.move-log li.current { background: var(--log-cur-bg); font-weight: 700; }
 .move-log li.empty-log { list-style: none; color: var(--muted); margin-left: -20px; cursor: default; }
 
 /* Evaluation Panel */
@@ -715,8 +765,8 @@ html[data-felt="linen"] .spider-col {
   cursor: pointer;
 }
 .status-toggle-btn:hover { background: var(--bg); border-color: var(--accent); }
-.status-pill.on { background: #d8ebe0; color: #1f4d35; border-color: #9ec9ae; }
-.status-toggle-btn.on:hover { background: #cae4d5; }
+.status-pill.on { background: var(--eval-on-bg); color: var(--eval-on-ink); border-color: var(--eval-on-line); }
+.status-toggle-btn.on:hover { filter: brightness(0.95); }
 .eval-body { font-size: 0.8rem; display: flex; flex-direction: column; gap: 7px; }
 .eval-empty { margin: 0; color: var(--muted); }
 .eval-summary {
@@ -747,16 +797,16 @@ html[data-felt="linen"] .spider-col {
 .eval-warn {
   padding: 5px 8px;
   border-radius: 7px;
-  background: #fcebe9;
-  color: #8f2219;
+  background: var(--eval-warn-bg);
+  color: var(--eval-warn-ink);
   font-size: 0.74rem;
   font-weight: 600;
 }
 .eval-ok {
   padding: 5px 8px;
   border-radius: 7px;
-  background: #e1f2e7;
-  color: #1b5434;
+  background: var(--eval-ok-bg);
+  color: var(--eval-ok-ink);
   font-size: 0.74rem;
   font-weight: 600;
 }
@@ -919,7 +969,30 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 .modal-actions.wrap { flex-wrap: wrap; justify-content: center; margin-top: 4px; }
 
 .help-body p { margin: 0 0 8px; font-size: 0.86rem; line-height: 1.55; }
-.help-pref { padding-bottom: 8px; border-bottom: 1px solid var(--line); }
+.help-pref { background: var(--bg); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; display: flex; flex-direction: column; gap: 8px; margin-bottom: 10px; }
+.help-pref h3 { margin: 0; font-size: 0.86rem; }
+.help-lang-row { padding-bottom: 6px; border-bottom: 1px solid var(--line); }
+.help-shell-row { display: flex; flex-direction: column; gap: 6px; font-size: 0.82rem; }
+.shell-swatch-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.shell-swatch {
+  width: 30px; height: 30px; min-width: 30px; padding: 0;
+  border-radius: 50%; border: 2px solid var(--line); cursor: pointer;
+  box-shadow: inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+}
+.shell-swatch[data-swatch="warm"] { background: #f4f1e8; }
+.shell-swatch[data-swatch="parchment"] { background: #ded8ca; }
+.shell-swatch[data-swatch="moss"] { background: #d1ddd5; }
+.shell-swatch[data-swatch="stone"] { background: #d7dcd9; }
+.shell-swatch[data-swatch="pineDark"] { background: #17211d; }
+.shell-swatch[data-swatch="walnut"] { background: #1e1b18; }
+.shell-swatch[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.shell-swatch-custom {
+  display: inline-flex; align-items: center; justify-content: center;
+  width: 30px; height: 30px; border-radius: 50%; border: 2px solid var(--line);
+  overflow: hidden; cursor: pointer; background: conic-gradient(#e07060, #e6c65a, #6bb585, #5d98cf, #9c79c9, #e07060);
+}
+.shell-swatch-custom.active { border-color: var(--accent); box-shadow: 0 0 0 2px var(--accent); }
+.shell-swatch-custom input[type="color"] { width: 44px; height: 44px; border: 0; padding: 0; background: none; cursor: pointer; opacity: 0.01; }
 .install-block { border-top: 1px solid var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 6px; }
 .install-block h3 { margin: 6px 0 2px; font-size: 0.86rem; }
 .install-block #offline, .install-block #update {
@@ -940,17 +1013,18 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
 }
 .curtain-box { width: min(380px, 100%); text-align: center; display: flex; flex-direction: column; gap: 14px; align-items: center; }
 
-/* Top-Layer Manual Popover Toast */
+/* Top-Layer Manual Popover Toast (R154) */
 .app-toast {
+  display: none;
   position: fixed;
-  inset: auto auto 64px 50%;
+  inset: max(14px, env(safe-area-inset-top, 0px)) auto auto 50%;
   transform: translateX(-50%);
   margin: 0;
   padding: 8px 14px;
   border: none;
   border-radius: 999px;
-  background: #2c2a26;
-  color: #fbf9f4;
+  background: var(--toast-bg);
+  color: var(--toast-ink);
   font-size: 0.84rem;
   font-weight: 600;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.28);
@@ -958,6 +1032,9 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
   max-width: calc(100vw - 24px);
   text-align: center;
 }
+.app-toast:popover-open,
+.app-toast.show { display: block; }
+.app-toast::backdrop { display: none; }
 
 /* Mobile <= 959px: Full-Viewport 10-Col Spider + 3 Lightweight Tabs (0px horizontal overflow) */
 @media (max-width: 959px) {
@@ -1016,7 +1093,7 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
   .rules-grid, .puzzle-list { grid-template-columns: minmax(0, 1fr); }
   .side-toolbar { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr) minmax(0, 0.9fr) minmax(0, 1fr); }
   .tool-btn { font-size: 0.72rem; padding: 0 4px; }
-  .app-toast { inset: auto auto 56px 50%; }
+  .app-toast { inset: max(12px, env(safe-area-inset-top, 0px)) auto auto 50%; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1031,10 +1108,9 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
       <div class="brand-row">
         <h1 id="appTitle" class="app-title" data-text="appTitle">Spider Solitaire Classic</h1>
         <span id="modeBadge" class="mode-badge">Deal #1</span>
-        <span id="version" class="version-tag" dir="ltr">v001 by TaiOne</span>
+        <span id="version" class="version-tag" dir="ltr">v004 by TaiOne</span>
       </div>
       <div class="top-controls">
-        <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
         <button id="shareBtn" type="button" class="icon-btn" aria-label="Share" aria-haspopup="dialog" title="Share">
           <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M15 5l5 5-5 5"/>
@@ -1205,6 +1281,83 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
     </nav>
   </div>
 
+  <!-- Help Dialog (?) — First <dialog> per R168 -->
+  <dialog id="helpDialog" class="modal-dialog wide" aria-labelledby="guide">
+    <div class="dialog-head">
+      <h2 id="guide" data-text="help">Help</h2>
+      <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
+    </div>
+    <div class="dialog-scroll help-body">
+      <section class="help-pref">
+        <label class="field-check help-lang-row"><span data-text="languageLabel">Language</span>
+          <select id="language" class="ctrl-select lang-select" aria-label="Language"></select>
+        </label>
+        <h3 data-text="appearance">Appearance</h3>
+        <div class="help-shell-row">
+          <span data-text="shellTheme">Background &amp; panel eye-care tint</span>
+          <div id="helpShellSwatches" class="shell-swatch-row" role="group" aria-label="Background tint">
+            <button type="button" class="shell-swatch" data-swatch="warm" aria-pressed="true" title="Warm Cream"></button>
+            <button type="button" class="shell-swatch" data-swatch="parchment" aria-pressed="false" title="Soft Parchment"></button>
+            <button type="button" class="shell-swatch" data-swatch="moss" aria-pressed="false" title="Forest Mist"></button>
+            <button type="button" class="shell-swatch" data-swatch="stone" aria-pressed="false" title="Stone Gray"></button>
+            <button type="button" class="shell-swatch" data-swatch="pineDark" aria-pressed="false" title="Pine Ink"></button>
+            <button type="button" class="shell-swatch" data-swatch="walnut" aria-pressed="false" title="Walnut Dark"></button>
+            <label class="shell-swatch-custom" title="Custom color">
+              <input id="helpShellColor" type="color" value="#e6dfd3" aria-label="Custom color">
+            </label>
+          </div>
+        </div>
+        <div class="rules-grid">
+          <label class="field-check"><span data-text="feltTheme">Table felt</span>
+            <select id="helpFeltSelect" class="ctrl-select">
+              <option value="pine" data-text="feltPine">Pine Green</option>
+              <option value="linen" data-text="feltLinen">Warm Linen</option>
+              <option value="navy" data-text="feltNavy">Deep Navy</option>
+              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
+            </select>
+          </label>
+          <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
+        </div>
+      </section>
+
+      <div class="help-sections">
+        <p data-text="helpPlay"></p>
+        <p data-text="helpUndo"></p>
+        <p data-text="helpEval"></p>
+        <p data-text="helpShare"></p>
+        <p data-text="helpLeisure"></p>
+      </div>
+
+    <p data-text="fixedVersion"></p>
+
+      <footer class="help-footer">
+        <p data-text="author"></p>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
+      </footer>
+    </div>
+  </dialog>
+
   <!-- Mode / Rules / Deal Number / Appearance Dialog -->
   <dialog id="modeDialog" class="modal-dialog wide" aria-labelledby="modeDialogTitle">
     <div class="dialog-head">
@@ -1298,66 +1451,6 @@ html[dir="rtl"] .result-close-btn { right: auto; left: 8px; }
     </div>
   </dialog>
 
-  <!-- Help Dialog (?) -->
-  <dialog id="helpDialog" class="modal-dialog wide" aria-labelledby="guide">
-    <div class="dialog-head">
-      <h2 id="guide" data-text="help">Help</h2>
-      <button id="close" type="button" class="icon-btn dialog-close" data-close="helpDialog" aria-label="Close">×</button>
-    </div>
-    <div class="dialog-scroll help-body">
-      <section class="help-pref">
-        <h3 data-text="appearance">Appearance</h3>
-        <div class="rules-grid">
-          <label class="field-check"><span data-text="feltTheme">Table felt</span>
-            <select id="helpFeltSelect" class="ctrl-select">
-              <option value="pine" data-text="feltPine">Pine Green</option>
-              <option value="linen" data-text="feltLinen">Warm Linen</option>
-              <option value="navy" data-text="feltNavy">Deep Navy</option>
-              <option value="dark" data-text="feltDark">Low-Glare Dark</option>
-            </select>
-          </label>
-          <label class="switch-row"><input id="helpFourColor" type="checkbox"><span data-text="fourColor">4-Color suits (colorblind-friendly)</span></label>
-        </div>
-      </section>
-
-      <div class="help-sections">
-        <p data-text="helpPlay"></p>
-        <p data-text="helpUndo"></p>
-        <p data-text="helpEval"></p>
-        <p data-text="helpShare"></p>
-        <p data-text="helpLeisure"></p>
-      </div>
-
-    <p data-text="fixedVersion"></p>
-
-      <footer class="help-footer">
-        <p data-text="author"></p>
-        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
-
-Copyright (c) 2026 TaiOne
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.</pre></details>
-        <a id="moreAppsLink" class="more-apps-link" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">Explore other apps by TaiOne ↗</a>
-      </footer>
-    </div>
-  </dialog>
-
   <!-- Floating Drag Stack Ghost -->
   <div id="dragGhost" class="drag-ghost" hidden aria-hidden="true"></div>
 
@@ -1376,7 +1469,7 @@ SOFTWARE.</pre></details>
   <!-- Non-shifting Top-Layer Manual Popover Toast -->
   <div id="appToast" class="app-toast" popover="manual" role="status" aria-live="polite"></div>
 <script>
-const RELEASE = 'v003';
+const RELEASE = 'v004';
 </script>
 <script>
 /*
@@ -1490,6 +1583,15 @@ const RELEASE = 'v003';
     dealJumpLabel: 'Deal Number (Seed)',
     dealJumpBtn: 'Go',
     appearance: 'Appearance',
+    languageLabel: 'Language',
+    shellTheme: 'Background & panel eye-care tint',
+    shellWarm: 'Warm Cream',
+    shellParchment: 'Soft Parchment',
+    shellMoss: 'Forest Mist',
+    shellStone: 'Stone Gray',
+    shellPineDark: 'Pine Ink',
+    shellWalnut: 'Walnut Dark',
+    shellCustom: 'Custom color',
     feltTheme: 'Table felt',
     feltPine: 'Pine Green',
     feltLinen: 'Warm Linen',
@@ -1637,6 +1739,15 @@ const RELEASE = 'v003';
     dealJumpLabel: '牌局編號（種子碼）',
     dealJumpBtn: '開局',
     appearance: '外觀與護眼',
+    languageLabel: '語言',
+    shellTheme: '背景與功能區護眼配色',
+    shellWarm: '暖米白',
+    shellParchment: '柔暖羊皮紙',
+    shellMoss: '森霧淺綠',
+    shellStone: '霧石淺灰',
+    shellPineDark: '松林深墨',
+    shellWalnut: '胡桃暗木',
+    shellCustom: '自訂色票',
     feltTheme: '牌桌絨布',
     feltPine: '深松綠絨布',
     feltLinen: '暖麻米',
@@ -1782,6 +1893,15 @@ const RELEASE = 'v003';
     dealJumpLabel: '牌局编号（种子码）',
     dealJumpBtn: '开局',
     appearance: '外观与护眼',
+    languageLabel: '语言',
+    shellTheme: '背景与功能区护眼配色',
+    shellWarm: '暖米白',
+    shellParchment: '柔暖羊皮纸',
+    shellMoss: '森雾浅绿',
+    shellStone: '雾石浅灰',
+    shellPineDark: '松林深墨',
+    shellWalnut: '胡桃暗木',
+    shellCustom: '自定义色板',
     feltTheme: '牌桌绒布',
     feltPine: '深松绿绒布',
     feltLinen: '暖麻米',
@@ -1859,6 +1979,7 @@ const RELEASE = 'v003';
     'zh-TW': zhTW,
     'zh-CN': zhCN,
     ja: makeLocale({
+      languageLabel: '言語', shellTheme: '背景・パネルの目に優しい配色', shellWarm: 'ウォームクリーム', shellParchment: 'ソフトパーチメント', shellMoss: 'フォレストミスト', shellStone: 'ストーングレー', shellPineDark: 'パインインク', shellWalnut: 'ウォールナット暗木', shellCustom: 'カスタム色',
       appTitle: 'スパイダーソリティア', autoLang: '自動検出', help: 'ヘルプ', share: '共有', cancel: 'キャンセル',
       copy: 'コピー', copyLink: 'リンクをコピー', scoreLabel: 'スコア', movesLabel: '手数', setsLabel: '組', timeLabel: '時間',
       dealBtn: '10枚配る', undo: '↶ 戻す', forward: '↷ 進む', evalBtn: '◎ 評価', evalHintBtn: 'ヒント', newRound: '↺ 新規', modeMenu: '☰ モード',
@@ -1868,6 +1989,7 @@ const RELEASE = 'v003';
       fixedVersion: 'オフライン HTML 固定版：オンラインでも自動更新されません。', moreApps: 'TaiOne の他のアプリを見る ↗'
     }),
     ko: makeLocale({
+      languageLabel: '언어', shellTheme: '배경 및 패널 눈 보호 색상', shellWarm: '웜 크림', shellParchment: '소프트 양피지', shellMoss: '포레스트 미스트', shellStone: '스톤 그레이', shellPineDark: '파인 잉크', shellWalnut: '월넛 다크', shellCustom: '사용자 지정 색상',
       appTitle: '스파이더 솔리테어', autoLang: '자동 감지', help: '도움말', share: '공유', cancel: '취소',
       copy: '복사', copyLink: '링크 복사', scoreLabel: '점수', movesLabel: '이동', setsLabel: '세트', timeLabel: '시간',
       dealBtn: '10장 배분', undo: '↶ 무르기', forward: '↷ 앞으로', evalBtn: '◎ 평가', evalHintBtn: '힌트', newRound: '↺ 새 게임', modeMenu: '☰ 모드',
@@ -1877,6 +1999,7 @@ const RELEASE = 'v003';
       fixedVersion: '오프라인 HTML 고정 버전: 온라인에서도 자동 업데이트되지 않습니다.', moreApps: 'TaiOne의 다른 앱 보기 ↗'
     }),
     es: makeLocale({
+      languageLabel: 'Idioma', shellTheme: 'Tono suave para fondo y paneles', shellWarm: 'Crema cálido', shellParchment: 'Pergamino suave', shellMoss: 'Niebla bosque', shellStone: 'Gris piedra', shellPineDark: 'Tinta pino', shellWalnut: 'Nogal oscuro', shellCustom: 'Color personalizado',
       appTitle: 'Solitario Spider', autoLang: 'Automático', help: 'Ayuda', share: 'Compartir', cancel: 'Cancelar',
       copy: 'Copiar', copyLink: 'Copiar enlace', scoreLabel: 'Puntos', movesLabel: 'Movs', setsLabel: 'Sets', timeLabel: 'Tiempo',
       dealBtn: 'Repartir 10', undo: '↶ Deshacer', forward: '↷ Avanzar', evalBtn: '◎ Eval', evalHintBtn: 'Pista', newRound: '↺ Nueva', modeMenu: '☰ Modo',
@@ -1886,6 +2009,7 @@ const RELEASE = 'v003';
       fixedVersion: 'Copia HTML fija: esta versión no se actualiza automáticamente.', moreApps: 'Explorar otras apps de TaiOne ↗'
     }),
     pt: makeLocale({
+      languageLabel: 'Idioma', shellTheme: 'Tom confortável de fundo e painéis', shellWarm: 'Creme quente', shellParchment: 'Pergaminho suave', shellMoss: 'Névoa floresta', shellStone: 'Cinza pedra', shellPineDark: 'Tinta pinho', shellWalnut: 'Nogueira escura', shellCustom: 'Cor personalizada',
       appTitle: 'Paciência Spider', autoLang: 'Automático', help: 'Ajuda', share: 'Compartilhar', cancel: 'Cancelar',
       copy: 'Copiar', copyLink: 'Copiar link', scoreLabel: 'Pontos', movesLabel: 'Jogadas', setsLabel: 'Séries', timeLabel: 'Tempo',
       dealBtn: 'Dar 10', undo: '↶ Desfazer', forward: '↷ Avançar', evalBtn: '◎ Eval', evalHintBtn: 'Dica', newRound: '↺ Nova', modeMenu: '☰ Modo',
@@ -1895,6 +2019,7 @@ const RELEASE = 'v003';
       fixedVersion: 'Cópia HTML fixa: não é atualizada automaticamente.', moreApps: 'Ver outros apps de TaiOne ↗'
     }),
     fr: makeLocale({
+      languageLabel: 'Langue', shellTheme: 'Teinte douce fond et panneaux', shellWarm: 'Crème chaude', shellParchment: 'Parchemin doux', shellMoss: 'Brume forêt', shellStone: 'Gris pierre', shellPineDark: 'Encre pin', shellWalnut: 'Noyer sombre', shellCustom: 'Couleur personnalisée',
       appTitle: 'Spider Solitaire Classique', autoLang: 'Auto', help: 'Aide', share: 'Partager', cancel: 'Annuler',
       copy: 'Copier', copyLink: 'Copier le lien', scoreLabel: 'Score', movesLabel: 'Coups', setsLabel: 'Séries', timeLabel: 'Temps',
       dealBtn: 'Donner 10', undo: '↶ Annuler', forward: '↷ Avancer', evalBtn: '◎ Éval', evalHintBtn: 'Indice', newRound: '↺ Nouvelle', modeMenu: '☰ Mode',
@@ -1904,6 +2029,7 @@ const RELEASE = 'v003';
       fixedVersion: 'Copie HTML autonome fixe : aucune mise à jour automatique.', moreApps: 'Découvrir les autres apps de TaiOne ↗'
     }),
     de: makeLocale({
+      languageLabel: 'Sprache', shellTheme: 'Augenschonender Hintergrund & Panels', shellWarm: 'Warmcreme', shellParchment: 'Sanftes Pergament', shellMoss: 'Waldnebel', shellStone: 'Steingrau', shellPineDark: 'Kieferntinte', shellWalnut: 'Dunkelwalnuss', shellCustom: 'Eigene Farbe',
       appTitle: 'Spider Solitär', autoLang: 'Automatisch', help: 'Hilfe', share: 'Teilen', cancel: 'Abbrechen',
       copy: 'Kopieren', copyLink: 'Link kopieren', scoreLabel: 'Punkte', movesLabel: 'Züge', setsLabel: 'Sätze', timeLabel: 'Zeit',
       dealBtn: '10 geben', undo: '↶ Zurück', forward: '↷ Vorwärts', evalBtn: '◎ Analyse', evalHintBtn: 'Tipp', newRound: '↺ Neu', modeMenu: '☰ Modus',
@@ -1913,6 +2039,7 @@ const RELEASE = 'v003';
       fixedVersion: 'Feste Offline-HTML-Version: wird nicht automatisch aktualisiert.', moreApps: 'Weitere Apps von TaiOne ansehen ↗'
     }),
     it: makeLocale({
+      languageLabel: 'Lingua', shellTheme: 'Tinta riposante sfondo e pannelli', shellWarm: 'Crema caldo', shellParchment: 'Pergamena morbida', shellMoss: 'Nebbia bosco', shellStone: 'Grigio pietra', shellPineDark: 'Inchiostro pino', shellWalnut: 'Noce scuro', shellCustom: 'Colore personalizzato',
       appTitle: 'Solitario Spider', autoLang: 'Automatico', help: 'Aiuto', share: 'Condividi', cancel: 'Annulla',
       copy: 'Copia', copyLink: 'Copia link', scoreLabel: 'Punti', movesLabel: 'Mosse', setsLabel: 'Serie', timeLabel: 'Tempo',
       dealBtn: 'Dai 10', undo: '↶ Annulla', forward: '↷ Avanti', evalBtn: '◎ Eval', evalHintBtn: 'Suggerimento', newRound: '↺ Nuova', modeMenu: '☰ Modalità',
@@ -1922,6 +2049,7 @@ const RELEASE = 'v003';
       fixedVersion: 'Copia HTML fissa: non si aggiorna automaticamente.', moreApps: 'Scopri altre app di TaiOne ↗'
     }),
     ru: makeLocale({
+      languageLabel: 'Язык', shellTheme: 'Мягкая палитра фона и панелей', shellWarm: 'Тёплый крем', shellParchment: 'Мягкий пергамент', shellMoss: 'Лесной туман', shellStone: 'Каменно-серый', shellPineDark: 'Хвойная тьма', shellWalnut: 'Тёмный орех', shellCustom: 'Свой цвет',
       appTitle: 'Паук Пасьянс', autoLang: 'Авто', help: 'Справка', share: 'Поделиться', cancel: 'Отмена',
       copy: 'Копировать', copyLink: 'Копировать ссылку', scoreLabel: 'Очки', movesLabel: 'Ходы', setsLabel: 'Наборы', timeLabel: 'Время',
       dealBtn: 'Раздать 10', undo: '↶ Назад', forward: '↷ Вперёд', evalBtn: '◎ Оценка', evalHintBtn: 'Подсказка', newRound: '↺ Новая', modeMenu: '☰ Режим',
@@ -1931,6 +2059,7 @@ const RELEASE = 'v003';
       fixedVersion: 'Фиксированная офлайн-копия HTML: не обновляется автоматически.', moreApps: 'Другие приложения TaiOne ↗'
     }),
     tr: makeLocale({
+      languageLabel: 'Dil', shellTheme: 'Göz dostu arka plan ve panel tonu', shellWarm: 'Sıcak Krem', shellParchment: 'Yumuşak Parşömen', shellMoss: 'Orman Sisi', shellStone: 'Taş Grisi', shellPineDark: 'Çam Mürekkebi', shellWalnut: 'Koyu Ceviz', shellCustom: 'Özel renk',
       appTitle: 'Spider Solitaire Klasik', autoLang: 'Otomatik', help: 'Yardım', share: 'Paylaş', cancel: 'İptal',
       copy: 'Kopyala', copyLink: 'Bağlantıyı kopyala', scoreLabel: 'Puan', movesLabel: 'Hamle', setsLabel: 'Set', timeLabel: 'Süre',
       dealBtn: '10 dağıt', undo: '↶ Geri al', forward: '↷ İleri', evalBtn: '◎ Analiz', evalHintBtn: 'İpucu', newRound: '↺ Yeni', modeMenu: '☰ Mod',
@@ -1940,6 +2069,7 @@ const RELEASE = 'v003';
       fixedVersion: 'Sabit çevrimdışı HTML kopyası: otomatik güncellenmez.', moreApps: 'TaiOne’ın diğer uygulamaları ↗'
     }),
     ar: makeLocale({
+      languageLabel: 'اللغة', shellTheme: 'تدرج مريح للخلفية واللوحات', shellWarm: 'كريمي دافئ', shellParchment: 'رق ناعم', shellMoss: 'ضباب الغابة', shellStone: 'رمادي حجري', shellPineDark: 'حبر الصنوبر', shellWalnut: 'جوز داكن', shellCustom: 'لون مخصص',
       appTitle: 'سوليتير العنكبوت', autoLang: 'تلقائي', help: 'مساعدة', share: 'مشاركة', cancel: 'إلغاء',
       copy: 'نسخ', copyLink: 'نسخ الرابط', scoreLabel: 'النقاط', movesLabel: 'الحركات', setsLabel: 'المجموعات', timeLabel: 'الوقت',
       dealBtn: 'توزيع 10', undo: '↶ تراجع', forward: '↷ تقدم', evalBtn: '◎ تقييم', evalHintBtn: 'تلميح', newRound: '↺ جديدة', modeMenu: '☰ الوضع',
@@ -1949,6 +2079,7 @@ const RELEASE = 'v003';
       fixedVersion: 'نسخة HTML ثابتة دون اتصال: لا يتم تحديثها تلقائيًا.', moreApps: 'استكشف تطبيقات TaiOne الأخرى ↗'
     }),
     hi: makeLocale({
+      languageLabel: 'भाषा', shellTheme: 'आँखों के लिए आरामदेह पृष्ठभूमि रंग', shellWarm: 'वॉर्म क्रीम', shellParchment: 'सॉफ़्ट पार्चमेंट', shellMoss: 'फ़ॉरेस्ट मिस्ट', shellStone: 'स्टोन ग्रे', shellPineDark: 'पाइन इंक', shellWalnut: 'डार्क वॉलनट', shellCustom: 'कस्टम रंग',
       appTitle: 'स्पाइडर सॉलिटेयर', autoLang: 'स्वतः चुनें', help: 'सहायता', share: 'शेयर', cancel: 'रद्द करें',
       copy: 'कॉपी', copyLink: 'लिंक कॉपी करें', scoreLabel: 'स्कोर', movesLabel: 'चालें', setsLabel: 'सेट', timeLabel: 'समय',
       dealBtn: '10 पत्ते दें', undo: '↶ पूर्ववत', forward: '↷ आगे', evalBtn: '◎ आकलन', evalHintBtn: 'संकेत', newRound: '↺ नया', modeMenu: '☰ मोड',
@@ -1958,6 +2089,7 @@ const RELEASE = 'v003';
       fixedVersion: 'स्थिर ऑफ़लाइन HTML प्रति: यह अपने आप अपडेट नहीं होती।', moreApps: 'TaiOne के अन्य ऐप देखें ↗'
     }),
     bn: makeLocale({
+      languageLabel: 'ভাষা', shellTheme: 'চোখ-আরামদায়ক পটভূমি ও প্যানেল রং', shellWarm: 'ওয়ার্ম ক্রিম', shellParchment: 'সফট পার্চমেন্ট', shellMoss: 'ফরেস্ট মিস্ট', shellStone: 'স্টোন গ্রে', shellPineDark: 'পাইন ইঙ্ক', shellWalnut: 'ডার্ক ওয়ালনাট', shellCustom: 'কাস্টম রং',
       appTitle: 'স্পাইডার সলিটায়ার', autoLang: 'স্বয়ংক্রিয়', help: 'সাহায্য', share: 'শেয়ার', cancel: 'বাতিল',
       copy: 'কপি', copyLink: 'লিঙ্ক কপি', scoreLabel: 'স্কোর', movesLabel: 'চাল', setsLabel: 'সেট', timeLabel: 'সময়',
       dealBtn: '১০টি দিন', undo: '↶ পূর্বাবস্থা', forward: '↷ এগিয়ে', evalBtn: '◎ মূল্যায়ন', evalHintBtn: 'ইঙ্গিত', newRound: '↺ নতুন', modeMenu: '☰ মোড',
@@ -1967,6 +2099,7 @@ const RELEASE = 'v003';
       fixedVersion: 'স্থির অফলাইন HTML কপি: এটি স্বয়ংক্রিয়ভাবে আপডেট হয় না।', moreApps: 'TaiOne-এর অন্যান্য অ্যাপ দেখুন ↗'
     }),
     id: makeLocale({
+      languageLabel: 'Bahasa', shellTheme: 'Warna latar & panel ramah mata', shellWarm: 'Krem Hangat', shellParchment: 'Perkamen Lembut', shellMoss: 'Kabut Hutan', shellStone: 'Abu Batu', shellPineDark: 'Tinta Pinus', shellWalnut: 'Kenari Gelap', shellCustom: 'Warna kustom',
       appTitle: 'Spider Solitaire Klasik', autoLang: 'Deteksi otomatis', help: 'Bantuan', share: 'Bagikan', cancel: 'Batal',
       copy: 'Salin', copyLink: 'Salin tautan', scoreLabel: 'Skor', movesLabel: 'Langkah', setsLabel: 'Set', timeLabel: 'Waktu',
       dealBtn: 'Bagikan 10', undo: '↶ Urungkan', forward: '↷ Maju', evalBtn: '◎ Eval', evalHintBtn: 'Petunjuk', newRound: '↺ Baru', modeMenu: '☰ Mode',
@@ -1976,6 +2109,7 @@ const RELEASE = 'v003';
       fixedVersion: 'Salinan HTML luring tetap: tidak diperbarui otomatis.', moreApps: 'Jelajahi aplikasi TaiOne lainnya ↗'
     }),
     vi: makeLocale({
+      languageLabel: 'Ngôn ngữ', shellTheme: 'Tông màu dịu mắt nền & bảng điều khiển', shellWarm: 'Kem ấm', shellParchment: 'Giấy da dịu', shellMoss: 'Sương rừng', shellStone: 'Xám đá', shellPineDark: 'Mực thông', shellWalnut: 'Óc chó tối', shellCustom: 'Màu tùy chỉnh',
       appTitle: 'Xếp bài Nhện', autoLang: 'Tự động', help: 'Trợ giúp', share: 'Chia sẻ', cancel: 'Hủy',
       copy: 'Sao chép', copyLink: 'Sao chép liên kết', scoreLabel: 'Điểm', movesLabel: 'Nước', setsLabel: 'Bộ', timeLabel: 'Thời gian',
       dealBtn: 'Chia 10', undo: '↶ Hoàn tác', forward: '↷ Đi tiếp', evalBtn: '◎ Đánh giá', evalHintBtn: 'Gợi ý', newRound: '↺ Ván mới', modeMenu: '☰ Chế độ',
@@ -1985,6 +2119,7 @@ const RELEASE = 'v003';
       fixedVersion: 'Bản HTML ngoại tuyến cố định: không tự cập nhật.', moreApps: 'Khám phá ứng dụng khác của TaiOne ↗'
     }),
     th: makeLocale({
+      languageLabel: 'ภาษา', shellTheme: 'โทนสีพื้นหลังและแผงถนอมสายตา', shellWarm: 'ครีมอุ่น', shellParchment: 'กระดาษไขนุ่ม', shellMoss: 'หมอกป่า', shellStone: 'เทาหิน', shellPineDark: 'หมึกสน', shellWalnut: 'วอลนัตเข้ม', shellCustom: 'สีกำหนดเอง',
       appTitle: 'สไปเดอร์โซลิแทร์', autoLang: 'อัตโนมัติ', help: 'ช่วยเหลือ', share: 'แชร์', cancel: 'ยกเลิก',
       copy: 'คัดลอก', copyLink: 'คัดลอกลิงก์', scoreLabel: 'คะแนน', movesLabel: 'ตา', setsLabel: 'ชุด', timeLabel: 'เวลา',
       dealBtn: 'แจก 10 ใบ', undo: '↶ ย้อนกลับ', forward: '↷ ไปข้างหน้า', evalBtn: '◎ ประเมิน', evalHintBtn: 'คำใบ้', newRound: '↺ เริ่มใหม่', modeMenu: '☰ โหมด',
@@ -4329,6 +4464,8 @@ const RELEASE = 'v003';
     schemaVersion: SCHEMA_VERSION,
     lang: '',
     felt: 'pine',
+    shellTheme: 'warm',
+    shellCustomColor: '#e6dfd3',
     fourColor: false,
     level: 6,
     evalOn: false,
@@ -4373,7 +4510,7 @@ const RELEASE = 'v003';
 
   function t(key, vars) {
     const dict = window.messages[document.documentElement.lang] || window.messages.en;
-    let str = dict[key] ?? window.messages.en[key] ?? key;
+    let str = dict[key] ?? window.messages.en[key] ?? '';
     if (vars && typeof vars === 'object') {
       for (const [k, v] of Object.entries(vars)) {
         str = str.replaceAll(`{${k}}`, String(v));
@@ -4398,19 +4535,105 @@ const RELEASE = 'v003';
       if (typeof el.showPopover === 'function') {
         if (!el.matches(':popover-open')) el.showPopover();
       } else {
-        el.style.display = 'block';
+        el.classList.add('show');
       }
     } catch {
-      el.style.display = 'block';
+      el.classList.add('show');
     }
     toastTimer = setTimeout(() => {
       try {
         if (typeof el.hidePopover === 'function' && el.matches(':popover-open')) el.hidePopover();
-        else el.style.display = 'none';
-      } catch {
-        el.style.display = 'none';
-      }
+      } catch { /* ignore */ }
+      el.classList.remove('show');
     }, 1850);
+  }
+
+  const SHELL_PRESETS = {
+    warm: { tone: 'light', bg: '#f4f1e8' },
+    parchment: { tone: 'light', bg: '#ded8ca' },
+    moss: { tone: 'light', bg: '#d1ddd5' },
+    stone: { tone: 'light', bg: '#d7dcd9' },
+    pineDark: { tone: 'dark', bg: '#17211d' },
+    walnut: { tone: 'dark', bg: '#1e1b18' }
+  };
+  const SHELL_CUSTOM_VARS = ['--bg', '--surface', '--surface-2', '--line', '--ink', '--muted', '--accent', '--accent-ink', '--danger'];
+  function parseHexColor(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return null;
+    const v = parseInt(m[1], 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function rgbToHex(rgb) {
+    return '#' + rgb.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+  }
+  function mixRgb(a, b, r) {
+    return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r, a[2] + (b[2] - a[2]) * r];
+  }
+  function relLum(rgb) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+  }
+  function contrastRatio(a, b) {
+    const l1 = relLum(a), l2 = relLum(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function applyShellTheme() {
+    const root = document.documentElement;
+    const theme = ['warm', 'parchment', 'moss', 'stone', 'pineDark', 'walnut', 'custom'].includes(prefs.shellTheme) ? prefs.shellTheme : 'warm';
+    const customHex = parseHexColor(prefs.shellCustomColor) ? prefs.shellCustomColor : '#e6dfd3';
+    for (const v of SHELL_CUSTOM_VARS) root.style.removeProperty(v);
+    let metaBg = '#f4f1e8';
+    if (theme === 'custom') {
+      const bg = parseHexColor(customHex);
+      const isDark = relLum(bg) < 0.25;
+      const white = [255, 255, 255], black = [0, 0, 0];
+      const surface = isDark ? mixRgb(bg, white, 0.065) : mixRgb(bg, white, relLum(bg) > 0.78 ? 0.55 : 0.28);
+      const surface2 = isDark ? mixRgb(bg, white, 0.13) : mixRgb(bg, black, 0.075);
+      const line = isDark ? mixRgb(bg, white, 0.26) : mixRgb(bg, black, 0.18);
+      let ink = isDark ? [237, 244, 240] : [22, 24, 21];
+      if (contrastRatio(ink, bg) < 7 || contrastRatio(ink, surface) < 7) {
+        ink = contrastRatio(white, bg) >= contrastRatio(black, bg) ? white : black;
+      }
+      const tone = relLum(ink) > 0.5 ? 'dark' : 'light';
+      let muted = mixRgb(ink, surface, 0.28);
+      if (contrastRatio(muted, surface) < 4.8) muted = mixRgb(ink, surface, 0.16);
+      metaBg = rgbToHex(bg);
+      root.dataset.shell = 'custom';
+      root.dataset.themeTone = tone;
+      root.style.setProperty('--bg', metaBg);
+      root.style.setProperty('--surface', rgbToHex(surface));
+      root.style.setProperty('--surface-2', rgbToHex(surface2));
+      root.style.setProperty('--line', rgbToHex(line));
+      root.style.setProperty('--ink', rgbToHex(ink));
+      root.style.setProperty('--muted', rgbToHex(muted));
+      root.style.setProperty('--accent', tone === 'dark' ? '#83d4ad' : '#284a3b');
+      root.style.setProperty('--accent-ink', tone === 'dark' ? '#102019' : '#f7f4ec');
+      root.style.setProperty('--danger', tone === 'dark' ? '#ff8a80' : '#a8261c');
+    } else {
+      const preset = SHELL_PRESETS[theme] || SHELL_PRESETS.warm;
+      root.dataset.shell = SHELL_PRESETS[theme] ? theme : 'warm';
+      root.dataset.themeTone = preset.tone;
+      metaBg = preset.bg;
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', metaBg);
+    const swatchKeys = {
+      warm: 'shellWarm', parchment: 'shellParchment', moss: 'shellMoss',
+      stone: 'shellStone', pineDark: 'shellPineDark', walnut: 'shellWalnut'
+    };
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      const key = btn.dataset.swatch;
+      const on = key === (SHELL_PRESETS[theme] ? theme : (theme === 'custom' ? '' : 'warm'));
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const label = t(swatchKeys[key] || 'shellWarm');
+      if (label) { btn.setAttribute('aria-label', label); btn.title = label; }
+    });
+    const shellGrp = $('helpShellSwatches');
+    if (shellGrp) shellGrp.setAttribute('aria-label', t('shellTheme'));
+    const inp = $('helpShellColor');
+    if (inp) { inp.value = customHex; inp.setAttribute('aria-label', t('shellCustom')); }
+    const customWrap = inp?.closest('.shell-swatch-custom');
+    if (customWrap) { customWrap.classList.toggle('active', theme === 'custom'); customWrap.title = t('shellCustom'); }
   }
 
   function applyTheme() {
@@ -4422,6 +4645,7 @@ const RELEASE = 'v003';
     for (const id of ['fourColorToggle', 'helpFourColor']) {
       if ($(id)) $(id).checked = Boolean(prefs.fourColor);
     }
+    applyShellTheme();
   }
 
   function applyLocale() {
@@ -4442,6 +4666,7 @@ const RELEASE = 'v003';
     if (verEl && typeof RELEASE === 'string') {
       verEl.textContent = `${RELEASE} by TaiOne`;
     }
+    applyShellTheme();
 
     // Populate language selector
     const langSel = $('language');
@@ -5477,6 +5702,15 @@ const RELEASE = 'v003';
       storageWrite(PREF_KEY, prefs);
       applyTheme();
       renderAll();
+    });
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      btn.addEventListener('click', () => { prefs.shellTheme = btn.dataset.swatch; storageWrite(PREF_KEY, prefs); applyShellTheme(); });
+    });
+    $('helpShellColor')?.addEventListener('input', ev => {
+      prefs.shellCustomColor = ev.target.value;
+      prefs.shellTheme = 'custom';
+      storageWrite(PREF_KEY, prefs);
+      applyShellTheme();
     });
 
     $('shareBtn').addEventListener('click', openShareDialog);

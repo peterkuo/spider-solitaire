@@ -43,6 +43,8 @@
     schemaVersion: SCHEMA_VERSION,
     lang: '',
     felt: 'pine',
+    shellTheme: 'warm',
+    shellCustomColor: '#e6dfd3',
     fourColor: false,
     level: 6,
     evalOn: false,
@@ -87,7 +89,7 @@
 
   function t(key, vars) {
     const dict = window.messages[document.documentElement.lang] || window.messages.en;
-    let str = dict[key] ?? window.messages.en[key] ?? key;
+    let str = dict[key] ?? window.messages.en[key] ?? '';
     if (vars && typeof vars === 'object') {
       for (const [k, v] of Object.entries(vars)) {
         str = str.replaceAll(`{${k}}`, String(v));
@@ -112,19 +114,105 @@
       if (typeof el.showPopover === 'function') {
         if (!el.matches(':popover-open')) el.showPopover();
       } else {
-        el.style.display = 'block';
+        el.classList.add('show');
       }
     } catch {
-      el.style.display = 'block';
+      el.classList.add('show');
     }
     toastTimer = setTimeout(() => {
       try {
         if (typeof el.hidePopover === 'function' && el.matches(':popover-open')) el.hidePopover();
-        else el.style.display = 'none';
-      } catch {
-        el.style.display = 'none';
-      }
+      } catch { /* ignore */ }
+      el.classList.remove('show');
     }, 1850);
+  }
+
+  const SHELL_PRESETS = {
+    warm: { tone: 'light', bg: '#f4f1e8' },
+    parchment: { tone: 'light', bg: '#ded8ca' },
+    moss: { tone: 'light', bg: '#d1ddd5' },
+    stone: { tone: 'light', bg: '#d7dcd9' },
+    pineDark: { tone: 'dark', bg: '#17211d' },
+    walnut: { tone: 'dark', bg: '#1e1b18' }
+  };
+  const SHELL_CUSTOM_VARS = ['--bg', '--surface', '--surface-2', '--line', '--ink', '--muted', '--accent', '--accent-ink', '--danger'];
+  function parseHexColor(hex) {
+    const m = /^#?([0-9a-f]{6})$/i.exec(String(hex || '').trim());
+    if (!m) return null;
+    const v = parseInt(m[1], 16);
+    return [(v >> 16) & 255, (v >> 8) & 255, v & 255];
+  }
+  function rgbToHex(rgb) {
+    return '#' + rgb.map(n => Math.max(0, Math.min(255, Math.round(n))).toString(16).padStart(2, '0')).join('');
+  }
+  function mixRgb(a, b, r) {
+    return [a[0] + (b[0] - a[0]) * r, a[1] + (b[1] - a[1]) * r, a[2] + (b[2] - a[2]) * r];
+  }
+  function relLum(rgb) {
+    const f = c => { const s = c / 255; return s <= 0.03928 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4); };
+    return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+  }
+  function contrastRatio(a, b) {
+    const l1 = relLum(a), l2 = relLum(b);
+    return (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
+  }
+  function applyShellTheme() {
+    const root = document.documentElement;
+    const theme = ['warm', 'parchment', 'moss', 'stone', 'pineDark', 'walnut', 'custom'].includes(prefs.shellTheme) ? prefs.shellTheme : 'warm';
+    const customHex = parseHexColor(prefs.shellCustomColor) ? prefs.shellCustomColor : '#e6dfd3';
+    for (const v of SHELL_CUSTOM_VARS) root.style.removeProperty(v);
+    let metaBg = '#f4f1e8';
+    if (theme === 'custom') {
+      const bg = parseHexColor(customHex);
+      const isDark = relLum(bg) < 0.25;
+      const white = [255, 255, 255], black = [0, 0, 0];
+      const surface = isDark ? mixRgb(bg, white, 0.065) : mixRgb(bg, white, relLum(bg) > 0.78 ? 0.55 : 0.28);
+      const surface2 = isDark ? mixRgb(bg, white, 0.13) : mixRgb(bg, black, 0.075);
+      const line = isDark ? mixRgb(bg, white, 0.26) : mixRgb(bg, black, 0.18);
+      let ink = isDark ? [237, 244, 240] : [22, 24, 21];
+      if (contrastRatio(ink, bg) < 7 || contrastRatio(ink, surface) < 7) {
+        ink = contrastRatio(white, bg) >= contrastRatio(black, bg) ? white : black;
+      }
+      const tone = relLum(ink) > 0.5 ? 'dark' : 'light';
+      let muted = mixRgb(ink, surface, 0.28);
+      if (contrastRatio(muted, surface) < 4.8) muted = mixRgb(ink, surface, 0.16);
+      metaBg = rgbToHex(bg);
+      root.dataset.shell = 'custom';
+      root.dataset.themeTone = tone;
+      root.style.setProperty('--bg', metaBg);
+      root.style.setProperty('--surface', rgbToHex(surface));
+      root.style.setProperty('--surface-2', rgbToHex(surface2));
+      root.style.setProperty('--line', rgbToHex(line));
+      root.style.setProperty('--ink', rgbToHex(ink));
+      root.style.setProperty('--muted', rgbToHex(muted));
+      root.style.setProperty('--accent', tone === 'dark' ? '#83d4ad' : '#284a3b');
+      root.style.setProperty('--accent-ink', tone === 'dark' ? '#102019' : '#f7f4ec');
+      root.style.setProperty('--danger', tone === 'dark' ? '#ff8a80' : '#a8261c');
+    } else {
+      const preset = SHELL_PRESETS[theme] || SHELL_PRESETS.warm;
+      root.dataset.shell = SHELL_PRESETS[theme] ? theme : 'warm';
+      root.dataset.themeTone = preset.tone;
+      metaBg = preset.bg;
+    }
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if (meta) meta.setAttribute('content', metaBg);
+    const swatchKeys = {
+      warm: 'shellWarm', parchment: 'shellParchment', moss: 'shellMoss',
+      stone: 'shellStone', pineDark: 'shellPineDark', walnut: 'shellWalnut'
+    };
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      const key = btn.dataset.swatch;
+      const on = key === (SHELL_PRESETS[theme] ? theme : (theme === 'custom' ? '' : 'warm'));
+      btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      const label = t(swatchKeys[key] || 'shellWarm');
+      if (label) { btn.setAttribute('aria-label', label); btn.title = label; }
+    });
+    const shellGrp = $('helpShellSwatches');
+    if (shellGrp) shellGrp.setAttribute('aria-label', t('shellTheme'));
+    const inp = $('helpShellColor');
+    if (inp) { inp.value = customHex; inp.setAttribute('aria-label', t('shellCustom')); }
+    const customWrap = inp?.closest('.shell-swatch-custom');
+    if (customWrap) { customWrap.classList.toggle('active', theme === 'custom'); customWrap.title = t('shellCustom'); }
   }
 
   function applyTheme() {
@@ -136,6 +224,7 @@
     for (const id of ['fourColorToggle', 'helpFourColor']) {
       if ($(id)) $(id).checked = Boolean(prefs.fourColor);
     }
+    applyShellTheme();
   }
 
   function applyLocale() {
@@ -156,6 +245,7 @@
     if (verEl && typeof RELEASE === 'string') {
       verEl.textContent = `${RELEASE} by TaiOne`;
     }
+    applyShellTheme();
 
     // Populate language selector
     const langSel = $('language');
@@ -1191,6 +1281,15 @@
       storageWrite(PREF_KEY, prefs);
       applyTheme();
       renderAll();
+    });
+    document.querySelectorAll('#helpShellSwatches .shell-swatch').forEach(btn => {
+      btn.addEventListener('click', () => { prefs.shellTheme = btn.dataset.swatch; storageWrite(PREF_KEY, prefs); applyShellTheme(); });
+    });
+    $('helpShellColor')?.addEventListener('input', ev => {
+      prefs.shellCustomColor = ev.target.value;
+      prefs.shellTheme = 'custom';
+      storageWrite(PREF_KEY, prefs);
+      applyShellTheme();
     });
 
     $('shareBtn').addEventListener('click', openShareDialog);
